@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration Symfony{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <h1>🔍 Configuration Symfony</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <h3>Informations système</h3>
+                
+                <table class="table table-bordered">
+                    <tbody>
+                        {% for key, value in info %}
+                            <tr>
+                                <th>{{ key }}</th>
+                                <td>
+                                    {% if value is same as(true) %}
+                                        <span class="badge bg-success">✅ Activé</span>
+                                    {% elseif value is same as(false) %}
+                                        <span class="badge bg-danger">❌ Désactivé</span>
+                                    {% else %}
+                                        {{ value }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <div class="mt-3">
+                    <a href="{{ path('app_test_basic') }}" class="btn btn-primary">← Retour aux tests</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

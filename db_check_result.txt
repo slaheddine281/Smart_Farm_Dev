@@ -1,0 +1,52 @@
+=== DATABASE CONNECTION: OK ===
+
+=== TABLES ===
+  - animal_production
+  - animals
+  - commande_items
+  - commandes
+  - employee_tasks
+  - employees
+  - irrigation_system
+  - production
+  - soil_sensor
+  - stock
+  - stock_movements
+  - stocks
+  - supplier_orders
+  - suppliers
+  - user_logs
+  - users
+
+=== USERS TABLE COLUMNS ===
+  id | int(11) | Null:NO | Key:PRI
+  username | varchar(50) | Null:YES | Key:
+  email | varchar(100) | Null:YES | Key:
+  password_hash | varchar(255) | Null:YES | Key:
+  role | varchar(20) | Null:YES | Key:
+  photo_professionelle | varchar(500) | Null:YES | Key:
+  verification_code | varchar(10) | Null:YES | Key:
+
+=== ADMIN USER CHECK (email=admin@smartfarm.com) ===
+Admin user FOUND:
+  id: 2
+  username: HassanAdmin
+  email: admin@smartfarm.com
+  password_hash: $2y$13$Qpq/jYtI7YSyf/iqIZPoY.sqYveuiXkHBFjN19Gnq3vvW705SquRq
+  password_hash_length: 60
+  is_hashed: YES
+  role: ADMIN
+  photo_professionelle: 
+  verification_code: 
+
+=== ALL USERS ===
+  id=2 | email=admin@smartfarm.com | role=ADMIN | username=HassanAdmin | pwd_len=60
+  id=3 | email=jean@smartfarm.com | role=EMPLOYER | username=JeanFermier | pwd_len=60
+  id=4 | email=medaziz.zouaghi@esprit.tn | role=USER | username=AliceClient | pwd_len=60
+  id=5 | email=employer@gmail.com | role=EMPLOYER | username=hsouna  | pwd_len=60
+  id=9 | email=joe@smartfarm.com | role=ROLE_ADMIN | username=FarmerJoe | pwd_len=60
+  id=10 | email=joe3@smartfarm.com | role=ROLE_ADMIN | username=FarmerJoe3 | pwd_len=60
+  id=11 | email=final_joe@smartfarm.com | role=ROLE_ADMIN | username=FarmerJoeFinal | pwd_len=60
+  id=13 | email=mohamedamrou@gmail.com | role=ROLE_USER | username=mohamed | pwd_len=60
+  id=14 | email=fixed@smartfarm.com | role=ROLE_USER | username=FixedUser | pwd_len=60
+  id=15 | email=moemen.samaali@gmail.com | role=ROLE_ADMIN | username=moemen | pwd_len=60

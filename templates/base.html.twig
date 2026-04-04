@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    {% block stylesheets %}
+        <meta charset="utf-8">
+        <title>{% block title %}Smart Farm - Ferme Biologique Tunisienne{% endblock %}</title>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <meta content="Smart Farm, Agriculture, Tunisie, Bio, Légumes, Fruits" name="keywords">
+        <meta content="Smart Farm - Site web de gestion agricole biologique" name="description">
+
+        <!-- Favicon -->
+        <link href="/assets/farmfresh/img/favicon.ico" rel="icon">
+
+        <!-- Google Web Fonts -->
+        <link rel="preconnect" href="https://fonts.gstatic.com">
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+        <!-- Icon Font Stylesheet -->
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+        <!-- Libraries Stylesheet -->
+        <link href="/assets/farmfresh/js/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+        <!-- Customized Bootstrap Stylesheet -->
+        <link href="/assets/farmfresh/css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- Template Stylesheet -->
+        <link href="/assets/farmfresh/css/style.css" rel="stylesheet">
+    {% endblock %}
+</head>
+<body>
+    <!-- Topbar Start -->
+    <div class="container-fluid px-5 d-none d-lg-block">
+        <div class="row gx-5 py-3 align-items-center">
+            <div class="col-lg-3">
+                <div class="d-flex align-items-center justify-content-start">
+                    <i class="bi bi-phone-vibrate fs-1 text-primary me-2"></i>
+                    <h2 class="mb-0">+216 51 274 787</h2>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center justify-content-center">
+                    <a href="{{ path('app_home') }}" class="navbar-brand ms-lg-5">
+                        <h1 class="m-0 display-4 text-primary"><span class="text-secondary">Smart</span> Farm</h1>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="d-flex align-items-center justify-content-end">
+                    <a class="btn btn-primary btn-square rounded-circle me-2" href="#"><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-primary btn-square rounded-circle me-2" href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-primary btn-square rounded-circle me-2" href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a class="btn btn-primary btn-square rounded-circle" href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+    <!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg bg-primary navbar-dark shadow-sm py-3 py-lg-0 px-3 px-lg-5">
+        <a href="{{ path('app_home') }}" class="navbar-brand d-flex d-lg-none">
+            <h1 class="m-0 display-4 text-secondary"><span class="text-white">Smart</span> Farm</h1>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav mx-auto py-0">
+                <a href="{{ path('app_home') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_home' %}active{% endif %}">Accueil</a>
+                <a href="{{ path('app_about') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_about' %}active{% endif %}">À Propos</a>
+                <a href="{{ path('app_service') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_service' %}active{% endif %}">Services</a>
+                <a href="{{ path('app_product') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_product' %}active{% endif %}">Produits</a>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                    <div class="dropdown-menu m-0">
+                        <a href="{{ path('app_blog') }}" class="dropdown-item">Notre Blog</a>
+                        <a href="{{ path('app_detail') }}" class="dropdown-item">Détails Blog</a>
+                        <a href="{{ path('app_feature') }}" class="dropdown-item">Caractéristiques</a>
+                        <a href="{{ path('app_team') }}" class="dropdown-item">Notre Équipe</a>
+                        <a href="{{ path('app_testimonial') }}" class="dropdown-item">Témoignages</a>
+                    </div>
+                </div>
+                <a href="{{ path('app_contact') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_contact' %}active{% endif %}">Contact</a>
+                
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_user_index') }}" class="nav-item nav-link {% if 'app_user' in app.request.get('_route') %}active{% endif %}" style="color: #FFD700 !important;"><b>Gestion Utilisateurs</b></a>
+                {% endif %}
+
+                {% if app.user %}
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{{ app.user.username }}</a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{{ path('app_user_show', {'id': app.user.id}) }}" class="dropdown-item">Mon Profil</a>
+                            <a href="{{ path('app_logout') }}" class="dropdown-item text-danger">Déconnexion</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="nav-item nav-link" style="color: #FFD700 !important;"><b>Se connecter</b></a>
+                    <a href="{{ path('app_user_new') }}" class="nav-item nav-link" style="color: #FFD700 !important;"><b>S'inscrire</b></a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+    {% block carousel %}{% endblock %}
+
+    <div class="container mt-3">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% block body %}{% endblock %}
+
+    <!-- Footer Start -->
+    <div class="container-fluid bg-footer bg-primary text-white mt-5">
+        <div class="container">
+            <div class="row gx-5">
+                <div class="col-lg-8 col-md-6">
+                    <div class="row gx-5">
+                        <div class="col-lg-4 col-md-12 pt-5 mb-5">
+                            <h4 class="text-white mb-4">Contactez-nous</h4>
+                            <div class="d-flex mb-2">
+                                <i class="bi bi-geo-alt text-white me-2"></i>
+                                <p class="text-white mb-0">Ariana, Tunisie</p>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <i class="bi bi-envelope-open text-white me-2"></i>
+                                <p class="text-white mb-0">smart_farm@gmail.com</p>
+                            </div>
+                            <div class="d-flex mb-2">
+                                <i class="bi bi-telephone text-white me-2"></i>
+                                <p class="text-white mb-0">+216 51 274 787</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-12 pt-0 pt-lg-5 mb-5">
+                            <h4 class="text-white mb-4">Liens Rapides</h4>
+                            <div class="d-flex flex-column justify-content-start">
+                                <a class="text-white mb-2" href="{{ path('app_home') }}"><i class="bi bi-arrow-right me-2"></i>Accueil</a>
+                                <a class="text-white mb-2" href="{{ path('app_about') }}"><i class="bi bi-arrow-right me-2"></i>À Propos</a>
+                                <a class="text-white mb-2" href="{{ path('app_service') }}"><i class="bi bi-arrow-right me-2"></i>Nos Services</a>
+                                <a class="text-white mb-2" href="{{ path('app_product') }}"><i class="bi bi-arrow-right me-2"></i>Produits</a>
+                                <a class="text-white" href="{{ path('app_contact') }}"><i class="bi bi-arrow-right me-2"></i>Contact</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mt-lg-n5">
+                    <div class="d-flex flex-column align-items-center justify-content-center text-center h-100 bg-secondary p-5">
+                        <h4 class="text-white">Newsletter</h4>
+                        <h6 class="text-white">Abonnez-vous à notre newsletter</h6>
+                        <p class="text-white">Recevez les dernières nouvelles et offres de notre ferme intelligente.</p>
+                        <form action="">
+                            <div class="input-group">
+                                <input type="text" class="form-control border-white p-3" placeholder="Votre Email">
+                                <button class="btn btn-primary">S'abonner</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid bg-primary text-white border-top py-4 px-5">
+        <div class="row g-5">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-md-0">&copy; <a class="text-white" href="#">Smart Farm</a>. Tous droits réservés.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <p class="mb-0">Conçu par <a class="text-secondary fw-bold" href="#">AgriTech Team</a></p>
+            </div>
+        </div>
+    </div>
+    <!-- Footer End -->
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-secondary py-3 fs-4 back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+    {% block javascripts %}
+        <!-- JavaScript Libraries -->
+        <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/assets/farmfresh/js/lib/easing/easing.min.js"></script>
+        <script src="/assets/farmfresh/js/lib/waypoints/waypoints.min.js"></script>
+        <script src="/assets/farmfresh/js/lib/counterup/counterup.min.js"></script>
+        <script src="/assets/farmfresh/js/lib/owlcarousel/owl.carousel.min.js"></script>
+
+        <!-- Template Javascript -->
+        <script src="/assets/farmfresh/js/main.js"></script>
+    {% endblock %}
+</body>
+</html>

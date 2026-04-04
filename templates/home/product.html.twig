@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Smart Farm - Nos Produits{% endblock %}
+
+{% block body %}
+    <!-- Hero Start -->
+    <div class="container-fluid bg-primary py-5 bg-hero mb-5">
+        <div class="container py-5">
+            <div class="row justify-content-start">
+                <div class="col-lg-8 text-center text-lg-start">
+                    <h1 class="display-1 text-white mb-md-4">Nos Produits</h1>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary py-md-3 px-md-5 me-3">Accueil</a>
+                    <a href="{{ path('app_product') }}" class="btn btn-secondary py-md-3 px-md-5">Produits</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero End -->
+
+    <!-- Products Start -->
+    <div class="container-fluid py-5">
+        <div class="container">
+            <div class="mx-auto text-center mb-5" style="max-width: 500px;">
+                <h6 class="text-primary text-uppercase">Produits</h6>
+                <h1 class="display-5">Nos Produits Frais &amp; Biologiques</h1>
+            </div>
+            <div class="owl-carousel product-carousel px-5">
+                <div class="pb-5">
+                    <div class="product-item position-relative bg-white d-flex flex-column text-center">
+                        <img class="img-fluid mb-4" src="/assets/farmfresh/img/product-1.png" alt="">
+                        <h6 class="mb-3">Légumes Biologiques</h6>
+                        <h5 class="text-primary mb-0">1.900 TND</h5>
+                        <div class="btn-action d-flex justify-content-center">
+                            <a class="btn bg-primary py-2 px-3" href=""><i class="bi bi-cart text-white"></i></a>
+                            <a class="btn bg-secondary py-2 px-3" href=""><i class="bi bi-eye text-white"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="pb-5">
+                    <div class="product-item position-relative bg-white d-flex flex-column text-center">
+                        <img class="img-fluid mb-4" src="/assets/farmfresh/img/product-2.png" alt="">
+                        <h6 class="mb-3">Fruits de Saison</h6>
+                        <h5 class="text-primary mb-0">2.500 TND</h5>
+                        <div class="btn-action d-flex justify-content-center">
+                            <a class="btn bg-primary py-2 px-3" href=""><i class="bi bi-cart text-white"></i></a>
+                            <a class="btn bg-secondary py-2 px-3" href=""><i class="bi bi-eye text-white"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Products End -->
+{% endblock %}

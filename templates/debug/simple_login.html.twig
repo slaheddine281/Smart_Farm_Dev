@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Solution Simple{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="alert alert-success">
+            <h3>✅ Utilisateur simple créé !</h3>
+            <p>Utilisez ces identifiants pour vous connecter :</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Email</th>
+                        <td><strong>{{ email }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Mot de passe</th>
+                        <td><strong>{{ password }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Rôle</th>
+                        <td><strong>ROLE_ADMIN</strong></td>
+                    </tr>
+                </table>
+                
+                <div class="mt-4 text-center">
+                    <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">
+                        🔐 Se connecter avec ces identifiants
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

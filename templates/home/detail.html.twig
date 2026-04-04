@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}FarmFresh - Blog Detail{% endblock %}
+
+{% block body %}
+    <!-- Hero Start -->
+    <div class="container-fluid bg-primary py-5 bg-hero mb-5">
+        <div class="container py-5">
+            <div class="row justify-content-start">
+                <div class="col-lg-8 text-center text-lg-start">
+                    <h1 class="display-1 text-white mb-md-4">Blog Detail</h1>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary py-md-3 px-md-5 me-3">Home</a>
+                    <a href="{{ path('app_blog') }}" class="btn btn-secondary py-md-3 px-md-5">Blog Detail</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero End -->
+
+    <!-- Blog Start -->
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <!-- Blog Detail Start -->
+                <div class="mb-5">
+                    <div class="row g-0 mb-4">
+                        <div class="col-md-6">
+                            <img class="img-fluid w-100" src="/assets/farmfresh/img/blog-1.jpg" alt="">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-light h-100 p-5 d-flex flex-column justify-content-center">
+                                <div class="d-flex mb-3">
+                                    <small class="me-3"><i class="bi bi-person me-2"></i>Admin</small>
+                                    <small class="me-3"><i class="bi bi-calendar me-2"></i>01 Jan, 2050</small>
+                                </div>
+                                <h1 class="display-5 mb-0">Lorem elitr magna stet eirmod labore amet</h1>
+                            </div>
+                        </div>
+                    </div>
+                    <p>Sadipscing labore ipsum ipsum stet eos elitr diam et diam, amet kasd diam duo eos ea sed no. Sadipscing et et eos stet eos ut, sit diam sed et et sea excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                    <p>Voluptua est eos et est magna ipsum et enim elitr, sit ea eirmod amet kasd elitr et et est ut. Accusam aliquyam vero eos vero dolores gubergren erat et sed labor. Diam tempor et sed magna sit et eirmod eirmod, elitr tempor sea kasd aliquyam est duo sea et ut sed gubergren elitr amet at rebum kasd gubergren tempor. Diam gubergren lorem sea invidunt.</p>
+                </div>
+                <!-- Comment Form Start -->
+                <div class="bg-light p-5">
+                    <h2 class="mb-4">Leave a comment</h2>
+                    <form>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <input type="text" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <input type="email" class="form-control bg-white border-0" placeholder="Your Email" style="height: 55px;">
+                            </div>
+                            <div class="col-12">
+                                <input type="text" class="form-control bg-white border-0" placeholder="Website" style="height: 55px;">
+                            </div>
+                            <div class="col-12">
+                                <textarea class="form-control bg-white border-0" rows="5" placeholder="Comment"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary w-100 py-3" type="submit">Leave Your Comment</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <!-- Sidebar Start -->
+            <div class="col-lg-4">
+                <div class="mb-5">
+                    <h2 class="mb-4">Recent Post</h2>
+                    <div class="bg-light p-4">
+                        <div class="d-flex mb-3">
+                            <img class="img-fluid" src="/assets/farmfresh/img/blog-1.jpg" style="width: 100px; height: 100px; object-fit: cover;" alt="">
+                            <a href="" class="h5 d-flex align-items-center bg-white px-3 mb-0">Lorem ipsum dolor sit amet elit
+                            </a>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <img class="img-fluid" src="/assets/farmfresh/img/blog-2.jpg" style="width: 100px; height: 100px; object-fit: cover;" alt="">
+                            <a href="" class="h5 d-flex align-items-center bg-white px-3 mb-0">Lorem ipsum dolor sit amet elit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Blog End -->
+{% endblock %}

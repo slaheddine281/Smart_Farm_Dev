@@ -1,0 +1,12 @@
+=== ADMIN USER FIXED ===
+Rows updated: 1
+New password hash: $2y$10$KWd7BP0/tZRdBOqcUNJ/rukTa/hiHCnvh6Af10M7manfcYox9MKXK
+Role set to: ROLE_ADMIN
+
+Fixed 1 users: 'USER' -> 'ROLE_USER'
+Fixed 2 users: 'EMPLOYER' -> 'ROLE_EMPLOYER'
+
+=== VERIFICATION ===
+email: admin@smartfarm.com
+role: ROLE_ADMIN
+password_verify('admin'): TRUE

@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Smart Farm - Nos Services{% endblock %}
+
+{% block body %}
+    <!-- Hero Start -->
+    <div class="container-fluid bg-primary py-5 bg-hero mb-5">
+        <div class="container py-5">
+            <div class="row justify-content-start">
+                <div class="col-lg-8 text-center text-lg-start">
+                    <h1 class="display-1 text-white mb-md-4">Nos Services</h1>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary py-md-3 px-md-5 me-3">Accueil</a>
+                    <a href="{{ path('app_service') }}" class="btn btn-secondary py-md-3 px-md-5">Services</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero End -->
+
+    <!-- Services Start -->
+    <div class="container-fluid py-5">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="mb-3">
+                        <h6 class="text-primary text-uppercase">Services</h6>
+                        <h1 class="display-5">Services Agricoles Intelligents</h1>
+                    </div>
+                    <p class="mb-4">Nous combinons expertise agricole et nouvelles technologies pour maximiser votre rendement tout en respectant la nature.</p>
+                    <a href="{{ path('app_contact') }}" class="btn btn-primary py-md-3 px-md-5">Nous Contacter</a>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-item bg-light text-center p-5">
+                        <i class="fa fa-carrot display-1 text-primary mb-3"></i>
+                        <h4>Légumes Frais</h4>
+                        <p class="mb-0">Production locale et biologique de légumes de saison, livrés dès la récolte.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-item bg-light text-center p-5">
+                        <i class="fa fa-apple-alt display-1 text-primary mb-3"></i>
+                        <h4>Fruits Bio</h4>
+                        <p class="mb-0">Une large gamme de fruits riches en saveurs, cultivés sans pesticides.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-item bg-light text-center p-5">
+                        <i class="fa fa-dog display-1 text-primary mb-3"></i>
+                        <h4>Élevage Sain</h4>
+                        <p class="mb-0">Suivi rigoureux de la santé de nos animaux pour des produits d'exception.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-item bg-light text-center p-5">
+                        <i class="fa fa-tractor display-1 text-primary mb-3"></i>
+                        <h4>Matériel Moderne</h4>
+                        <p class="mb-0">Utilisation d'équipements de pointe pour une agriculture efficace.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-item bg-light text-center p-5">
+                        <i class="fa fa-seedling display-1 text-primary mb-3"></i>
+                        <h4>Plans de Culture</h4>
+                        <p class="mb-0">Optimisation des semis et des récoltes grâce à l'analyse de données.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Services End -->
+{% endblock %}

@@ -1,0 +1,5 @@
+email: admin@smartfarm.com
+role: ROLE_ADMIN
+hash: $2y$13$FDIYeHcumSoCuKhifZlRWOEbZ2.pvUi1wVsn29loM2tB5icshz7/e
+hash_length: 60
+password_verify('admin'): TRUE

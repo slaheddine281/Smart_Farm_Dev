@@ -1,0 +1,47 @@
+{% for user in users %}
+    <tr class="{{ user.isBanned ? 'table-light text-muted' : '' }}">
+        <td class="fw-bold">{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>
+            <span class="badge {{ user.role == 'ROLE_ADMIN' ? 'bg-danger' : 'bg-primary' }}">
+                {{ user.role == 'ROLE_ADMIN' ? 'ADMIN' : 'USER' }}
+            </span>
+        </td>
+        <td>
+            {% if user.isBanned %}
+                <span class="badge bg-warning text-dark"><i class="fa fa-ban me-1"></i>Banni</span>
+            {% else %}
+                <span class="badge bg-success"><i class="fa fa-check me-1"></i>Actif</span>
+            {% endif %}
+        </td>
+        <td class="text-end px-4">
+            <div class="d-flex justify-content-end align-items-center gap-1">
+                <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="fa fa-eye"></i></a>
+                <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="fa fa-edit"></i></a>
+                
+                {% if is_granted('ROLE_ADMIN') and user.id != app.user.id %}
+                    {% if user.isBanned %}
+                        <form method="post" action="{{ path('app_user_unban', {'id': user.id}) }}" style="display:inline-block">
+                            <input type="hidden" name="_token" value="{{ csrf_token('unban' ~ user.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Débannir"><i class="fa fa-unlock"></i></button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{{ path('app_user_ban', {'id': user.id}) }}" style="display:inline-block" onsubmit="return confirm('Voulez-vous vraiment bannir cet utilisateur ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('ban' ~ user.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Bannir"><i class="fa fa-ban"></i></button>
+                        </form>
+                    {% endif %}
+
+                    <form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" style="display:inline-block" onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="fa fa-trash"></i></button>
+                    </form>
+                {% endif %}
+            </div>
+        </td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="5" class="text-center py-5 text-muted small">Aucun utilisateur trouvé.</td>
+    </tr>
+{% endfor %}

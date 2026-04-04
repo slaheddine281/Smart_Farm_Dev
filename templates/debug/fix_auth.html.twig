@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fix Authentification{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <h1 class="mb-4">🔧 Correction Authentification</h1>
+        
+        <div class="alert alert-info">
+            <h5>📋 Instructions :</h5>
+            <ol>
+                <li>Cette page va supprimer l'ancien utilisateur et en créer un nouveau</li>
+                <li>Le mot de passe sera : <strong>password123</strong></li>
+                <li>Après cette correction, allez sur <a href="{{ path('app_login') }}">la page de connexion</a></li>
+            </ol>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Résultat de la correction</h5>
+                
+                <table class="table table-bordered">
+                    <tbody>
+                        {% for key, value in output %}
+                            <tr>
+                                <th>{{ key }}</th>
+                                <td>
+                                    {% if key == 'current_hash' or key == 'new_hash' %}
+                                        <code style="word-break: break-all; font-size: 12px;">{{ value }}</code>
+                                    {% else %}
+                                        <strong>{{ value }}</strong>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                {% if output.verification == 'SUCCESS' %}
+                    <div class="alert alert-success">
+                        ✅ <strong>Succès !</strong> L'authentification devrait maintenant fonctionner.
+                    </div>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">
+                        🚀 Aller se connecter maintenant
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

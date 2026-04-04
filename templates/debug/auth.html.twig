@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Debug Authentification{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <h1 class="mb-4">Debug Authentification</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Informations de débogage</h5>
+                
+                <table class="table table-bordered">
+                    <tbody>
+                        {% for key, value in debug %}
+                            <tr>
+                                <th>{{ key }}</th>
+                                <td>
+                                    {% if key == 'password_hash' or key == 'new_hash' %}
+                                        <code style="word-break: break-all;">{{ value }}</code>
+                                    {% else %}
+                                        {{ value|json_encode() }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <div class="mt-3">
+                    <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+                    <a href="{{ path('app_login') }}" class="btn btn-success">Page de connexion</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+=== ADMIN USER ===
+role in DB: 'ADMIN'
+password_hash: $2y$13$Qpq/jYtI7YSyf/iqIZPoY.sqYveuiXkHBFjN19Gnq3vvW705SquRq
+
+=== PASSWORD VERIFICATION ===
+password_verify('admin', hash): FALSE
+
+=== ROLE ISSUE ===
+Role in DB: 'ADMIN'
+Expected by Symfony: 'ROLE_ADMIN'
+Match: NO - THIS IS THE PROBLEM!
+
+=== NEW HASH for 'admin' ===
+New hash: $2y$10$7nm4XymAIm.CoWpiFl03outIrE3NFoejQrWDflENrqXyi1GrZSZCS
+Verify new hash: TRUE

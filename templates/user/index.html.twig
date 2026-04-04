@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs - Smart Farm{% endblock %}
+
+{% block body %}
+    <!-- Hero Start -->
+    <div class="container-fluid bg-primary py-5 bg-hero mb-5">
+        <div class="container py-5">
+            <div class="row justify-content-start">
+                <div class="col-lg-8 text-center text-lg-start">
+                    <h1 class="display-1 text-white mb-md-4">Gestion des Utilisateurs</h1>
+                    <a href="{{ path('app_home') }}" class="btn btn-primary py-md-3 px-md-5 me-3">Accueil</a>
+                    <a href="{{ path('app_user_index') }}" class="btn btn-secondary py-md-3 px-md-5">Utilisateurs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero End -->
+
+    <div class="container py-5">
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted"></i></span>
+                    <input type="text" id="ajax-search" class="form-control border-start-0" placeholder="Recherche instantanée (nom ou email)..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-sort-alpha-down text-muted"></i></span>
+                    <select id="ajax-sort" class="form-select border-start-0">
+                        <option value="username:ASC" {{ sortBy == 'username' and order == 'ASC' ? 'selected' : '' }}>Nom (A-Z)</option>
+                        <option value="username:DESC" {{ sortBy == 'username' and order == 'DESC' ? 'selected' : '' }}>Nom (Z-A)</option>
+                        <option value="email:ASC" {{ sortBy == 'email' and order == 'ASC' ? 'selected' : '' }}>Email (A-Z)</option>
+                        <option value="email:DESC" {{ sortBy == 'email' and order == 'DESC' ? 'selected' : '' }}>Email (Z-A)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3 text-end">
+                <a href="{{ path('app_user_new') }}" class="btn btn-secondary shadow-sm"><i class="fa fa-plus me-2"></i>Nouveau</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th class="text-end px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body">
+                            {% include 'user/_table_body.html.twig' %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div id="search-loader" class="text-center mt-3 d-none">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('ajax-search');
+        const sortSelect = document.getElementById('ajax-sort');
+        const tableBody = document.getElementById('user-table-body');
+        const loader = document.getElementById('search-loader');
+        
+        let timeout = null;
+
+        function performSearch() {
+            const searchValue = searchInput.value;
+            const sortValues = sortSelect.value.split(':');
+            const sortBy = sortValues[0];
+            const order = sortValues[1];
+
+            loader.classList.remove('d-none');
+            
+            const params = new URLSearchParams({
+                search: searchValue,
+                sortBy: sortBy,
+                order: order
+            });
+
+            fetch(`{{ path('app_user_search_ajax') }}?${params.toString()}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                tableBody.innerHTML = html;
+                loader.classList.add('d-none');
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                loader.classList.add('d-none');
+            });
+        }
+
+        searchInput.addEventListener('keyup', function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(performSearch, 300); // Débounce de 300ms
+        });
+
+        sortSelect.addEventListener('change', performSearch);
+    });
+    </script>
+{% endblock %}

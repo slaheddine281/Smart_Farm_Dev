@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Password Fix Result{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3><i class="fas fa-key"></i> Password Fix Result</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if isValid %}
+                            <div class="alert alert-success">
+                                <h4><i class="fas fa-check-circle"></i> SUCCESS! Password Fixed</h4>
+                                <p>The admin user has been created with a properly hashed password.</p>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Admin Credentials</h5>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td><code>{{ email }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Password:</th>
+                                        <td><code>{{ password }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Role:</th>
+                                        <td><span class="badge bg-danger">ROLE_ADMIN</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>Technical Details</h5>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th>Password Valid:</th>
+                                        <td>
+                                            {% if isValid %}
+                                                <span class="badge bg-success">✅ VALID</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">❌ INVALID</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Hash Length:</th>
+                                        <td><code>{{ passwordLength }}</code> characters</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Hash Preview:</th>
+                                        <td><code style="font-size: 10px; word-break: break-all;">{{ hashedPassword[:50] }}...</code></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="{{ path('app_login') }}" class="btn btn-success btn-lg me-3">
+                                <i class="fas fa-sign-in-alt"></i> Test Login Now
+                            </a>
+                            <a href="{{ path('app_user_index') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-tachometer-alt"></i> Go to Admin Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

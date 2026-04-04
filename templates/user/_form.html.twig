@@ -1,0 +1,203 @@
+<!-- src/templates/user/_form.html.twig -->
+{{ form_start(form, {'attr': {'id': 'user-form', 'class': 'row g-3', 'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.username) }}
+        {{ form_widget(form.username) }}
+        <div id="error-username" class="text-danger small mt-1">{{ form_errors(form.username) }}</div>
+    </div>
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.email) }}
+        {{ form_widget(form.email) }}
+        <div id="error-email" class="text-danger small mt-1">{{ form_errors(form.email) }}</div>
+    </div>
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.plainPassword) }}
+        {{ form_widget(form.plainPassword) }}
+        <div id="error-password" class="text-danger small mt-1">{{ form_errors(form.plainPassword) }}</div>
+    </div>
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.role) }}
+        {{ form_widget(form.role) }}
+        <div id="error-role" class="text-danger small mt-1">{{ form_errors(form.role) }}</div>
+    </div>
+    <div class="col-12 mb-3">
+        {{ form_label(form.photo_professionelle) }}
+        <div id="drop-area" class="border-2 border-dashed rounded p-5 text-center bg-light cursor-pointer mb-2 transition-all position-relative overflow-hidden">
+            {{ form_widget(form.photo_professionelle, {'attr': {'class': 'd-none', 'id': 'file-input'}}) }}
+            
+            <div id="drop-placeholder" class="py-2">
+                <i class="fa fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                <h5 class="text-dark">Glissez-déposez une image ici</h5>
+                <p class="text-muted small mb-0">ou cliquez pour sélectionner un fichier</p>
+                <small class="text-muted d-block mt-2">JPEG, PNG, GIF (Max 1MB)</small>
+            </div>
+
+            <div id="preview-container" class="d-none">
+                <img id="image-preview" src="#" alt="Aperçu" class="img-fluid rounded shadow-sm border" style="max-height: 250px;">
+                <div class="mt-3">
+                    <button type="button" id="remove-image" class="btn btn-sm btn-outline-danger"><i class="fa fa-times me-2"></i>Changer l'image</button>
+                </div>
+            </div>
+        </div>
+        <div class="text-danger small mt-1">{{ form_errors(form.photo_professionelle) }}</div>
+        
+        {% if user.photoProfessionelle %}
+            <div id="current-photo-info" class="text-center mt-3 border rounded p-2 bg-light shadow-none">
+                <img src="/uploads/photos/{{ user.photoProfessionelle }}" alt="Photo actuelle" style="max-width: 100px; height: auto;" class="img-thumbnail opacity-75">
+                <div class="form-text mt-1 text-muted small">Photo actuelle sur le serveur</div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if 'new' in app.request.attributes.get('_route') %}
+        <div class="col-12 mb-3 text-center">
+            <h5 class="text-dark mb-3"><i class="fa fa-shield-alt me-2 text-primary"></i>Connexion Sécurisée</h5>
+            <div class="d-flex justify-content-center">
+                <div class="g-recaptcha" data-sitekey="{{ google_recaptcha_site_key }}"></div>
+            </div>
+        </div>
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    {% endif %}
+
+
+
+    <style>
+        #drop-area { transition: all 0.3s ease; border: 2px dashed #dee2e6; min-height: 200px; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; }
+        #drop-area.dragover { border-color: #198754; background-color: #e9f7ef !important; transform: scale(1.02); }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+
+    <div class="col-12 text-center mt-4">
+        <button type="submit" id="submit-btn" class="btn btn-primary py-3 px-5 me-3 shadow-sm"><i class="fa fa-save me-2"></i>{{ button_label|default('Enregistrer') }}</button>
+        <a href="{{ path('app_user_index') }}" class="btn btn-outline-secondary py-3 px-4 shadow-sm"><i class="fa fa-arrow-left me-2"></i>Retour</a>
+    </div>
+{{ form_end(form) }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('user-form');
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.querySelector('input[type="file"]');
+    const placeholder = document.getElementById('drop-placeholder');
+    const previewContainer = document.getElementById('preview-container');
+    const previewImage = document.getElementById('image-preview');
+    const removeBtn = document.getElementById('remove-image');
+    const currentPhotoInfo = document.getElementById('current-photo-info');
+
+    // Sync validation inputs
+    const inputs = {
+        username: document.querySelector('[name*="[username]"]'),
+        email: document.querySelector('[name*="[email]"]'),
+        password: document.querySelector('[name*="[plainPassword]"]'),
+        role: document.querySelector('[name*="[role]"]')
+    };
+    
+    const errors = {
+        username: document.getElementById('error-username'),
+        email: document.getElementById('error-email'),
+        password: document.getElementById('error-password'),
+        role: document.getElementById('error-role')
+    };
+
+    // --- Drag and Drop Logic ---
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+    });
+
+    dropArea.addEventListener('drop', handleDrop, false);
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files; // Sync hidden input
+        handleFiles(files);
+    }
+
+    fileInput.addEventListener('change', function() {
+        handleFiles(this.files);
+    });
+
+    function handleFiles(files) {
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    placeholder.classList.add('d-none');
+                    previewContainer.classList.remove('d-none');
+                    if (currentPhotoInfo) currentPhotoInfo.classList.add('d-none');
+                };
+            }
+        }
+    }
+
+    removeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        fileInput.value = '';
+        previewContainer.classList.add('d-none');
+        placeholder.classList.remove('d-none');
+        if (currentPhotoInfo) currentPhotoInfo.classList.remove('d-none');
+    });
+
+    // --- Validation Logic ---
+    const validateField = (field) => {
+        let isValid = true;
+        let message = "";
+        const value = inputs[field].value.trim();
+
+        if (field === 'username') {
+            if (value === "") { message = "Le nom d'utilisateur est obligatoire."; isValid = false; }
+            else if (value.length < 3) { message = "Le nom doit faire au moins 3 caractères."; isValid = false; }
+        } else if (field === 'email') {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (value === "") { message = "L'email est obligatoire."; isValid = false; }
+            else if (!emailRegex.test(value)) { message = "Format d'email invalide."; isValid = false; }
+        } else if (field === 'password' && inputs[field].required) {
+            if (value === "") { message = "Le mot de passe est obligatoire."; isValid = false; }
+            else if (value.length < 6) { message = "Minimum 6 caractères."; isValid = false; }
+        } else if (field === 'role') {
+             if (value === "") { message = "Le rôle est obligatoire."; isValid = false; }
+        }
+
+        errors[field].innerText = message;
+        inputs[field].classList.toggle('is-invalid', !isValid);
+        inputs[field].classList.toggle('is-valid', isValid && value !== "");
+        return isValid;
+    };
+
+    Object.keys(inputs).forEach(key => {
+        if (inputs[key]) {
+            inputs[key].addEventListener('input', () => validateField(key));
+            inputs[key].addEventListener('blur', () => validateField(key));
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        let formIsValid = true;
+        Object.keys(inputs).forEach(key => {
+            if (inputs[key] && !validateField(key)) {
+                formIsValid = false;
+            }
+        });
+
+        if (!formIsValid) {
+            e.preventDefault();
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+});
+</script>
