@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 use App\Repository\SoilSensorRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SoilSensorRepository::class)]
 #[ORM\Table(name: 'soil_sensor')]
@@ -30,6 +31,8 @@ class SoilSensor
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
+    #[Assert\NotBlank(message: 'L’emplacement du capteur est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'L’emplacement ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $location = null;
 
     public function getLocation(): ?string
@@ -44,6 +47,7 @@ class SoilSensor
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[Assert\NotNull(message: 'L’humidité du sol est obligatoire.')]
     private ?float $humidity_level = null;
 
     public function getHumidity_level(): ?float
@@ -58,6 +62,7 @@ class SoilSensor
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[Assert\NotNull(message: 'La température est obligatoire.')]
     private ?float $temperature = null;
 
     public function getTemperature(): ?float
@@ -65,13 +70,19 @@ class SoilSensor
         return $this->temperature;
     }
 
-    public function setTemperature(?float $temperature): self
+    public function setTemperature(string|float|null $temperature): self
     {
-        $this->temperature = $temperature;
+        if (null === $temperature || (is_string($temperature) && trim($temperature) === '')) {
+            $this->temperature = null;
+        } else {
+            $this->temperature = (float) $temperature;
+        }
+
         return $this;
     }
 
     #[ORM\Column(type: 'datetime', nullable: true)]
+    #[Assert\NotNull(message: 'La date de dernière mesure est obligatoire.')]
     private ?\DateTimeInterface $last_measurement_date = null;
 
     public function getLast_measurement_date(): ?\DateTimeInterface
@@ -87,6 +98,7 @@ class SoilSensor
 
     #[ORM\ManyToOne(targetEntity: IrrigationSystem::class, inversedBy: 'soilSensors')]
     #[ORM\JoinColumn(name: 'irrigation_system_id', referencedColumnName: 'id')]
+    #[Assert\NotNull(message: 'Veuillez choisir un système d’irrigation.')]
     private ?IrrigationSystem $irrigationSystem = null;
 
     public function getIrrigationSystem(): ?IrrigationSystem
@@ -100,14 +112,18 @@ class SoilSensor
         return $this;
     }
 
-    public function getHumidityLevel(): ?string
+    public function getHumidityLevel(): ?float
     {
         return $this->humidity_level;
     }
 
-    public function setHumidityLevel(?string $humidity_level): static
+    public function setHumidityLevel(string|float|null $humidity_level): static
     {
-        $this->humidity_level = $humidity_level;
+        if (null === $humidity_level || (is_string($humidity_level) && trim($humidity_level) === '')) {
+            $this->humidity_level = null;
+        } else {
+            $this->humidity_level = (float) $humidity_level;
+        }
 
         return $this;
     }

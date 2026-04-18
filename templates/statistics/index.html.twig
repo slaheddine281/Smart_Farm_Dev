@@ -1,0 +1,168 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Statistiques de Performance - Smart Farm{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="mx-auto text-center mb-5" style="max-width: 500px;">
+            <h6 class="text-primary text-uppercase">Analyse</h6>
+            <h1 class="display-5">Performances des Employés</h1>
+        </div>
+
+        <div class="row g-5">
+            <!-- Graphique en Bâtons (Workload par jour) -->
+            <div class="col-lg-7">
+                <div class="bg-light p-4 rounded shadow-sm border-top border-primary border-4">
+                    <h4 class="mb-4"><i class="fas fa-chart-bar text-primary me-2"></i>Charge de travail quotidienne</h4>
+                    <div style="height: 350px;">
+                        <canvas id="workloadBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphique en Cercles (Répartition par employé) -->
+            <div class="col-lg-5">
+                <div class="bg-light p-4 rounded shadow-sm border-top border-secondary border-4 h-100">
+                    <h4 class="mb-4"><i class="fas fa-chart-pie text-secondary me-2"></i>Répartition des heures</h4>
+                    <div style="height: 350px;">
+                        <canvas id="employeePieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résumé global -->
+        <div class="row mt-5">
+            <div class="col-lg-12">
+                <div class="bg-primary text-white p-4 rounded shadow-sm d-flex justify-content-around align-items-center flex-wrap">
+                    <div class="text-center p-2">
+                        <h6 class="text-white-50 text-uppercase small">Total Heures</h6>
+                        <h2 class="text-white mb-0">{{ stats|reduce((carry, s) => carry + s.total_hours, 0)|number_format(1) }} h</h2>
+                    </div>
+                    <div class="vr bg-white-50 d-none d-md-block"></div>
+                    <div class="text-center p-2">
+                        <h6 class="text-white-50 text-uppercase small">Total Tâches</h6>
+                        <h2 class="text-white mb-0">{{ stats|reduce((carry, s) => carry + s.task_count, 0) }}</h2>
+                    </div>
+                    <div class="vr bg-white-50 d-none d-md-block"></div>
+                    <div class="text-center p-2">
+                        <h6 class="text-white-50 text-uppercase small">Top Employé</h6>
+                        <h2 class="text-white mb-0">{{ stats[0].first_name|default('N/A') }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="bg-light p-5 rounded shadow-sm">
+                    <h4 class="mb-4">Détails par Employé</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th class="text-center">Tâches Réalisées</th>
+                                    <th class="text-center">Total Heures</th>
+                                    <th class="text-center">Moyenne h/tâche</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in stats %}
+                                    <tr>
+                                        <td><strong>{{ s.first_name }} {{ s.last_name }}</strong></td>
+                                        <td>{{ s.position|capitalize }}</td>
+                                        <td class="text-center">{{ s.task_count }}</td>
+                                        <td class="text-center">{{ s.total_hours|number_format(1) }} h</td>
+                                        <td class="text-center">{{ s.avg_hours_per_task|number_format(1) }} h</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Couleurs premium pour Smart Farm
+        const colors = [
+            '#52b33e', '#ffb229', '#32a8a2', '#e63946', '#457b9d', 
+            '#a8dadc', '#1d3557', '#f4a261', '#2a9d8f', '#264653'
+        ];
+
+        // 1. Graphique en Bâtons (Daily Workload Bar Chart)
+        const ctxBar = document.getElementById('workloadBarChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: {{ chartLabels|json_encode|raw }},
+                datasets: [{
+                    label: 'Heures totales',
+                    data: {{ chartValues|json_encode|raw }},
+                    backgroundColor: 'rgba(82, 179, 62, 0.7)',
+                    borderColor: '#52b33e',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { drawBorder: false },
+                        title: { display: true, text: 'Heures cumulées' }
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 2. Graphique en Cercles (Employee Distribution Doughnut Chart)
+        const employeeLabels = {{ stats|map(s => s.first_name ~ ' ' ~ s.last_name)|json_encode|raw }};
+        const employeeData = {{ stats|map(s => s.total_hours)|json_encode|raw }};
+
+        const ctxPie = document.getElementById('employeePieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: employeeLabels,
+                datasets: [{
+                    data: employeeData,
+                    backgroundColor: colors,
+                    hoverOffset: 20,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { 
+                            boxWidth: 12, 
+                            padding: 20,
+                            font: { family: "'Roboto', sans-serif" }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    </script>
+{% endblock %}

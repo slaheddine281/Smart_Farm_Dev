@@ -1,0 +1,10 @@
+{% extends 'emails/base_email.html.twig' %}
+
+{% block content %}
+    <h1 style="color: #4b6cb7;">Bienvenue, {{ user.username }} !</h1>
+    <p>Nous sommes ravis de vous compter parmi les membres de <strong>Smart Farm</strong>.</p>
+    <p>Votre compte a été créé avec succès. Vous pouvez désormais accéder à votre tableau de bord et gérer vos systèmes d'irrigation en toute simplicité.</p>
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('app_login') }}" style="background-color: #4b6cb7; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;">Accéder à mon compte</a>
+    </div>
+{% endblock %}

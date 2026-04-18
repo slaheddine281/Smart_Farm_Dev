@@ -1,0 +1,27 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Modifier l'Employé — Admin{% endblock %}
+
+{% block body %}
+            <nav class="mb-3" aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent px-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_dash') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_employee_index') }}">Employés</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_employee_show', {id: employee.id}) }}">{{ employee.firstName }} {{ employee.lastName }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Modifier</li>
+              </ol>
+            </nav>
+            <div class="row">
+              <div class="col-lg-10 col-xl-8">
+                <h2 class="mb-1"><i class="mdi mdi-account-edit text-primary me-2"></i>Modifier l’Employé</h2>
+                <p class="text-muted mb-4">Mise à jour pour <strong>{{ employee.firstName }} {{ employee.lastName }}</strong> (Ref #{{ employee.id }})</p>
+                
+                {{ include('employee/_form.html.twig') }}
+                
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <a href="{{ path('app_employee_index') }}" class="btn btn-link text-muted px-0"><i class="mdi mdi-arrow-left me-1"></i>Retour à la liste</a>
+                    {% include 'employee/_delete_form.html.twig' %}
+                </div>
+              </div>
+            </div>
+{% endblock %}

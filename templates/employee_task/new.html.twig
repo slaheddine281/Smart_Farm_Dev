@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle tâche — Smart Farm{% endblock %}
+
+{% block body %}
+<style>
+  .sf-form-hero {
+    background: linear-gradient(135deg, #1e4d7b 0%, #102d4d 60%);
+    border-radius:1rem; color:#fff;
+    padding:1.5rem 1.75rem; margin-bottom:1.75rem;
+    box-shadow:0 0.5rem 1.5rem rgba(7,29,51,0.25);
+  }
+  .sf-form-hero h1 { color:#fff; font-weight:700; margin:0; font-size:clamp(1.3rem,4vw,1.75rem); }
+  .sf-form-hero .sub { color:rgba(255,255,255,0.8); font-size:.9rem; margin-top:.4rem; }
+  .breadcrumb { background:rgba(30,77,123,0.08); border-radius:999px; padding:.5rem 1rem; font-size:.9rem; }
+  .breadcrumb-item+.breadcrumb-item::before { color:rgba(30,77,123,0.5); }
+</style>
+
+<div class="container py-4 py-lg-5" style="max-width:780px;">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ path('app_employee_task_index') }}" class="text-decoration-none">Tâches</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Nouvelle tâche</li>
+    </ol>
+  </nav>
+
+  <div class="sf-form-hero">
+    <h1><i class="fas fa-plus-circle me-2"></i>Nouvelle tâche</h1>
+    <p class="sub mb-0">Assignez une tâche à un employé avec une description et une date.</p>
+  </div>
+
+  {{ include('employee_task/_form.html.twig') }}
+
+</div>
+{% endblock %}

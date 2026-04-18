@@ -1,5 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
+    # bootstrap_5 : ordre label → widget → erreurs ; sf_form_theme : texte d’erreur toujours visible
+    form_themes:
+        - 'bootstrap_5_layout.html.twig'
+        - 'form/sf_form_theme.html.twig'
     globals:
         google_recaptcha_site_key: '%env(GOOGLE_RECAPTCHA_SITE_KEY)%'
 

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau capteur sol{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <h1 class="mb-4">Nouveau capteur</h1>
+    {% include 'soil_sensor/_form.html.twig' %}
+    <p class="mt-3"><a href="{{ path('app_soil_sensor_index') }}">Retour à la liste</a></p>
+</div>
+{% endblock %}

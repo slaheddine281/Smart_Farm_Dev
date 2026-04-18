@@ -1,0 +1,25 @@
+{% for s in soil_sensors %}
+<tr>
+  <td><strong>{{ s.location ?? '—' }}</strong></td>
+  <td>
+    {% if s.irrigationSystem %}
+      <span class="d-inline-flex align-items-center gap-1"><i class="mdi mdi-water text-info"></i>{{ s.irrigationSystem.zoneName ?? '#' ~ s.irrigationSystem.id }}</span>
+    {% else %}
+      <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Non lié</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if s.irrigationSystem and s.irrigationSystem.user %}
+      <small>{{ s.irrigationSystem.user.email ?? s.irrigationSystem.user.username }}</small>
+    {% else %}
+      —
+    {% endif %}
+  </td>
+  <td class="text-end text-nowrap">
+    <a href="{{ path('app_admin_soil_sensor_show', { id: s.id }) }}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="mdi mdi-eye"></i></a>
+    <a href="{{ path('app_admin_soil_sensor_edit', { id: s.id }) }}" class="btn btn-sm btn-primary" title="Modifier"><i class="mdi mdi-pencil"></i></a>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="4" class="text-center text-muted py-4"><i class="mdi mdi-database-off-outline fs-3 d-block mb-2"></i>Aucun résultat.</td></tr>
+{% endfor %}

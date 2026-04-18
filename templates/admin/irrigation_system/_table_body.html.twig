@@ -1,0 +1,25 @@
+{% for i in irrigation_systems %}
+<tr>
+  <td><strong>{{ i.zoneName ?? '—' }}</strong></td>
+  <td>
+    {% if i.user %}
+      <span class="d-inline-flex align-items-center gap-1"><i class="mdi mdi-account-circle-outline text-muted"></i>{{ i.user.email ?? i.user.username ?? '—' }}</span>
+    {% else %}
+      <span class="badge bg-light text-dark border">Non assigné</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if i.status %}
+      <span class="badge rounded-pill bg-primary text-white border border-primary border-opacity-25">{{ i.status }}</span>
+    {% else %}
+      —
+    {% endif %}
+  </td>
+  <td class="text-end text-nowrap">
+    <a href="{{ path('app_admin_irrigation_show', { id: i.id }) }}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="mdi mdi-eye"></i></a>
+    <a href="{{ path('app_admin_irrigation_edit', { id: i.id }) }}" class="btn btn-sm btn-primary" title="Modifier"><i class="mdi mdi-pencil"></i></a>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="4" class="text-center text-muted py-4"><i class="mdi mdi-database-off-outline fs-3 d-block mb-2"></i>Aucun résultat.</td></tr>
+{% endfor %}

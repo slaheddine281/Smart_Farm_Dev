@@ -1,0 +1,261 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tâches des employés — Smart Farm{% endblock %}
+
+{% block body %}
+<style>
+  .sf-task-hero {
+    background: linear-gradient(135deg, #1e4d7b 0%, #102d4d 60%, #071d33 100%);
+    border-radius: 1rem; color:#fff;
+    padding: 2rem 1.75rem; margin-bottom: 2rem;
+    box-shadow: 0 0.75rem 2rem rgba(7,29,51,0.30);
+    position: relative; overflow: hidden;
+  }
+  .sf-task-hero::after {
+    content: ""; position: absolute;
+    right: -2.5rem; top: -2.5rem;
+    width: 13rem; height: 13rem;
+    border-radius: 50%; background: rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+  .sf-task-hero h1 { color:#fff; font-weight:700; letter-spacing:-.02em; }
+  .sf-task-hero .lead { color:rgba(255,255,255,0.85); font-size:1rem; }
+  .sf-stat-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: .45rem 1rem; font-size:.88rem;
+    display:inline-flex; align-items:center; gap:.45rem;
+  }
+  .sf-btn-cta {
+    border-radius: 999px;
+    padding-left: 1.5rem; padding-right: 1.5rem;
+    font-weight: 600;
+  }
+  .sf-table-wrap thead th {
+    font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;
+    color:#5c6b7e; font-weight:700; border-bottom-width:1px;
+    padding-top:.9rem; padding-bottom:.9rem;
+  }
+  .sf-table-wrap tbody td { vertical-align:middle; padding-top:.75rem; padding-bottom:.75rem; }
+  .sf-emp-chip {
+    display:inline-flex; align-items:center; gap:.45rem;
+    background: rgba(30,77,123,0.08);
+    border-radius: 999px;
+    padding: .25rem .75rem;
+    font-size:.82rem; font-weight:600; color:#1e4d7b;
+  }
+  .sf-emp-chip .emp-avatar {
+    width:1.5rem; height:1.5rem; border-radius:50%;
+    background:linear-gradient(145deg,#1e4d7b,#102d4d);
+    color:#fff; font-size:.7rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sf-stars { color:#f5a623; }
+  .sf-rating-none { color:#bbb; font-size:.8rem; }
+  .sf-empty-state {
+    border-radius:1rem;
+    border:2px dashed rgba(30,77,123,0.22);
+    background:#f6f9fd;
+    padding:3rem 1.5rem; text-align:center;
+  }
+  .sf-empty-icon { font-size:3.5rem; color:rgba(30,77,123,0.3); margin-bottom:1rem; }
+  .sf-desc-cell { max-width:260px; }
+</style>
+
+<div class="container py-4 py-lg-5">
+
+  {# ── Hero ── #}
+  <div class="sf-task-hero">
+    <div class="row align-items-center g-3 position-relative" style="z-index:1;">
+      <div class="col-lg-8">
+        <p class="text-uppercase small mb-2 opacity-75">Gestion RH</p>
+        <h1 class="display-6 mb-2"><i class="fas fa-clipboard-list me-2"></i>Tâches des employés</h1>
+        <p class="lead mb-0">Visualisez, assignez et évaluez les tâches de chaque membre de votre équipe.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <div class="d-flex flex-wrap gap-2 justify-content-lg-end mb-3">
+          <span class="sf-stat-pill"><i class="fas fa-tasks"></i> {{ employee_tasks|length }} tâche{{ employee_tasks|length > 1 ? 's' : '' }}</span>
+          <a href="{{ path('app_employee_index') }}" class="btn btn-sm btn-outline-light rounded-pill border-opacity-25" style="background: rgba(255,255,255,0.1);">
+            <i class="fas fa-users me-1"></i>Voir les employés
+          </a>
+        </div>
+        {% if is_granted('ROLE_ADMIN') %}
+          <a href="{{ path('app_employee_task_new') }}" class="btn btn-light sf-btn-cta text-primary">
+            <i class="fas fa-plus-circle me-2"></i>Nouvelle tâche
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Flash ── #}
+  {% for type, messages in app.flashes %}
+    {% for msg in messages %}
+      <div class="alert alert-{{ type == 'success' ? 'success' : 'danger' }} alert-dismissible fade show rounded-3 shadow-sm mb-3" role="alert">
+        <i class="fas fa-{{ type == 'success' ? 'check-circle' : 'exclamation-circle' }} me-2"></i>{{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endfor %}
+
+  {# ── Statistiques ── #}
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 text-center h-100" style="background: #fff; border-left: 4px solid #1e4d7b !important;">
+        <p class="text-muted small text-uppercase fw-bold mb-1">Total Tâches</p>
+        <h3 class="fw-bold mb-0 text-dark">{{ stats.total }}</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 text-center h-100" style="background: #fff; border-left: 4px solid #f5a623 !important;">
+        <p class="text-muted small text-uppercase fw-bold mb-1">Note Moyenne</p>
+        <h3 class="fw-bold mb-0 text-dark">{{ stats.avg }}/5</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-3 p-3 text-center h-100" style="background: #fff; border-left: 4px solid #1a6b3a !important;">
+        <p class="text-muted small text-uppercase fw-bold mb-1">Tâches Notées</p>
+        <h3 class="fw-bold mb-0 text-dark">{{ stats.rated }}</h3>
+      </div>
+    </div>
+  </div>
+
+  {# ── Recherche & Filtres ── #}
+  <div class="card border-0 shadow-sm rounded-3 mb-4 overflow-hidden">
+    <div class="card-body bg-light p-3">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small fw-bold text-muted">Recherche par mot-clé</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+            <input type="text" name="q" value="{{ search.q }}" class="form-control border-start-0 shadow-none" placeholder="Description ou nom employé...">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">Filtrer par poste</label>
+          <select name="pos" class="form-select form-select-sm shadow-none">
+            <option value="">Tous les postes</option>
+            <option value="agriculteur" {{ search.pos == 'agriculteur' ? 'selected' : '' }}>Agriculteur</option>
+            <option value="veterinaire" {{ search.pos == 'veterinaire' ? 'selected' : '' }}>Vétérinaire</option>
+            <option value="expert comptable" {{ search.pos == 'expert comptable' ? 'selected' : '' }}>Expert Comptable</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark btn-sm rounded-pill flex-grow-1"><i class="fas fa-filter me-1"></i>Filtrer</button>
+            <a href="{{ path('app_employee_task_index') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fas fa-undo"></i></a>
+            {% if is_granted('ROLE_ADMIN') %}
+              <a href="{{ path('app_employee_task_export_csv') }}" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" title="Exporter Excel (CSV)">
+                <i class="fas fa-file-excel me-1"></i>Excel
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# ── Tableau ── #}
+  {% if employee_tasks is not empty %}
+  <div class="bg-white rounded-3 shadow-sm sf-table-wrap" style="border:1px solid rgba(0,0,0,0.06); overflow:hidden;">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">#</th>
+            <th>Employé</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Note</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in employee_tasks %}
+          <tr>
+            <td class="ps-4 text-muted small font-monospace">{{ t.id }}</td>
+            <td>
+              {% if t.employee %}
+              <span class="sf-emp-chip">
+                <span class="emp-avatar">{{ t.employee.first_name|first|upper }}{{ t.employee.last_name|first|upper }}</span>
+                {{ t.employee.first_name }} {{ t.employee.last_name }}
+              </span>
+              {% else %}
+              <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td class="sf-desc-cell">
+              <span class="fw-semibold">{{ t.task_description|slice(0,70) }}{% if t.task_description|length > 70 %}…{% endif %}</span>
+            </td>
+            <td>{{ t.task_date ? t.task_date|date('d/m/Y') : '—' }}</td>
+            <td>
+              {% if t.rating %}
+                <span class="sf-stars">{% for i in 1..(t.rating|round(0, 'floor')) %}★{% endfor %}</span>
+                <span class="text-muted small"> {{ t.rating|number_format(1) }}/5</span>
+              {% else %}
+                <span class="sf-rating-none">Non noté</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap pe-4">
+              <a href="{{ path('app_employee_task_show', {id: t.id}) }}" class="btn btn-sm btn-outline-primary rounded-pill me-1">Voir</a>
+              
+              {% if is_granted('ROLE_ADMIN') %}
+                {% set is_past = t.task_date|date('Y-m-d') <= "now"|date('Y-m-d') %}
+                {% if is_past and not t.rating %}
+                  <a href="{{ path('app_employee_task_edit', {id: t.id}) }}" class="btn btn-sm btn-warning rounded-pill me-1 text-dark fw-bold shadow-sm">
+                    <i class="fas fa-star me-1 text-danger"></i>Noter
+                  </a>
+                {% else %}
+                  <a href="{{ path('app_employee_task_edit', {id: t.id}) }}" class="btn btn-sm btn-outline-secondary rounded-pill me-1">Modifier</a>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_employee_task_delete', {id: t.id}) }}"
+                      class="d-inline" onsubmit="return confirm('Supprimer cette tâche ?');">
+                  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ t.id) }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="sf-empty-state">
+    <div class="sf-empty-icon"><i class="fas fa-clipboard"></i></div>
+    <h2 class="h4 text-dark mb-2">Aucune tâche enregistrée</h2>
+    <p class="text-muted mb-4 mx-auto" style="max-width:26rem;">
+      {% if is_granted('ROLE_ADMIN') %}
+        Assignez votre première tâche à un employé pour commencer le suivi des activités.
+      {% else %}
+        Il n'y a aucune tâche assignée pour le moment.
+      {% endif %}
+    </p>
+    {% if is_granted('ROLE_ADMIN') %}
+      <a href="{{ path('app_employee_task_new') }}" class="btn btn-primary btn-lg sf-btn-cta">
+        <i class="fas fa-plus-circle me-2"></i>Créer une tâche
+      </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if employee_tasks is not empty %}
+  <div class="mt-3">
+    {% if is_granted('ROLE_ADMIN') %}
+      <a href="{{ path('app_employee_task_new') }}" class="btn btn-primary rounded-pill">
+        <i class="fas fa-plus me-2"></i>Nouvelle tâche
+      </a>
+    {% endif %}
+    <a href="{{ path('app_employee_index') }}" class="btn btn-outline-secondary rounded-pill ms-2">
+      <i class="fas fa-users me-2"></i>Voir les employés
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

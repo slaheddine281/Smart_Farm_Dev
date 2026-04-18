@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 use App\Repository\IrrigationSystemRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IrrigationSystemRepository::class)]
 #[ORM\Table(name: 'irrigation_system')]
@@ -30,6 +31,8 @@ class IrrigationSystem
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
+    #[Assert\NotBlank(message: 'Le nom de la zone est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'Le nom de la zone ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $zone_name = null;
 
     public function getZone_name(): ?string
@@ -44,6 +47,7 @@ class IrrigationSystem
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[Assert\NotNull(message: 'Le débit est obligatoire.')]
     private ?float $water_flow_rate = null;
 
     public function getWater_flow_rate(): ?float
@@ -58,6 +62,7 @@ class IrrigationSystem
     }
 
     #[ORM\Column(type: 'string', nullable: true)]
+    #[Assert\NotBlank(message: 'Le statut est obligatoire.')]
     private ?string $status = null;
 
     public function getStatus(): ?string
@@ -86,6 +91,7 @@ class IrrigationSystem
     }
 
     #[ORM\Column(type: 'datetime', nullable: true)]
+    #[Assert\NotNull(message: 'La date de dernière activation est obligatoire.')]
     private ?\DateTimeInterface $last_activation_date = null;
 
     public function getLast_activation_date(): ?\DateTimeInterface
@@ -100,7 +106,7 @@ class IrrigationSystem
     }
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'irrigationSystems')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private ?User $user = null;
 
     public function getUser(): ?User
@@ -122,9 +128,14 @@ class IrrigationSystem
         return $this->latitude;
     }
 
-    public function setLatitude(?float $latitude): self
+    public function setLatitude(string|float|null $latitude): self
     {
-        $this->latitude = $latitude;
+        if (null === $latitude || (is_string($latitude) && trim($latitude) === '')) {
+            $this->latitude = null;
+        } else {
+            $this->latitude = (float) $latitude;
+        }
+
         return $this;
     }
 
@@ -136,13 +147,19 @@ class IrrigationSystem
         return $this->longitude;
     }
 
-    public function setLongitude(?float $longitude): self
+    public function setLongitude(string|float|null $longitude): self
     {
-        $this->longitude = $longitude;
+        if (null === $longitude || (is_string($longitude) && trim($longitude) === '')) {
+            $this->longitude = null;
+        } else {
+            $this->longitude = (float) $longitude;
+        }
+
         return $this;
     }
 
     #[ORM\OneToMany(targetEntity: SoilSensor::class, mappedBy: 'irrigationSystem')]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $soilSensors;
 
     public function __construct()
@@ -187,14 +204,18 @@ class IrrigationSystem
         return $this;
     }
 
-    public function getWaterFlowRate(): ?string
+    public function getWaterFlowRate(): ?float
     {
         return $this->water_flow_rate;
     }
 
-    public function setWaterFlowRate(?string $water_flow_rate): static
+    public function setWaterFlowRate(string|float|null $water_flow_rate): static
     {
-        $this->water_flow_rate = $water_flow_rate;
+        if (null === $water_flow_rate || (is_string($water_flow_rate) && trim($water_flow_rate) === '')) {
+            $this->water_flow_rate = null;
+        } else {
+            $this->water_flow_rate = (float) $water_flow_rate;
+        }
 
         return $this;
     }

@@ -1,0 +1,47 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Système #{{ irrigation_system.id }} — Admin{% endblock %}
+
+{% block body %}
+            <nav class="mb-3" aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent px-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_dash') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_admin_irrigation_index') }}">Irrigation</a></li>
+                <li class="breadcrumb-item active" aria-current="page">#{{ irrigation_system.id }}</li>
+              </ol>
+            </nav>
+            <div class="row">
+              <div class="col-lg-8">
+                <div class="card card-rounded border-0 shadow-sm mb-4">
+                  <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+                      <div>
+                        <h2 class="mb-1">{{ irrigation_system.zoneName ?? 'Système' }}</h2>
+                        <span class="badge bg-light text-dark border">ID #{{ irrigation_system.id }}</span>
+                        {% if irrigation_system.status %}
+                          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary ms-1">{{ irrigation_system.status }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <dl class="row mb-0">
+                      <dt class="col-sm-4 text-muted small">Utilisateur</dt>
+                      <dd class="col-sm-8">{{ irrigation_system.user ? (irrigation_system.user.email ?? irrigation_system.user.username) : '—' }}</dd>
+                      <dt class="col-sm-4 text-muted small">Débit</dt>
+                      <dd class="col-sm-8">{{ irrigation_system.waterFlowRate ?? '—' }}</dd>
+                      <dt class="col-sm-4 text-muted small">Mode auto</dt>
+                      <dd class="col-sm-8">{% if irrigation_system.automaticMode %}<span class="text-success"><i class="mdi mdi-check-circle"></i> Oui</span>{% else %}<span class="text-secondary">Non</span>{% endif %}</dd>
+                      <dt class="col-sm-4 text-muted small">Dernière activation</dt>
+                      <dd class="col-sm-8">{{ irrigation_system.lastActivationDate ? irrigation_system.lastActivationDate|date('d/m/Y H:i') : '—' }}</dd>
+                      <dt class="col-sm-4 text-muted small">GPS</dt>
+                      <dd class="col-sm-8"><code>{{ irrigation_system.latitude ?? '—' }}</code> / <code>{{ irrigation_system.longitude ?? '—' }}</code></dd>
+                    </dl>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <a href="{{ path('app_admin_irrigation_edit', { id: irrigation_system.id }) }}" class="btn btn-primary"><i class="mdi mdi-pencil me-1"></i>Modifier</a>
+                  {% include 'admin/irrigation_system/_delete_form.html.twig' %}
+                  <a href="{{ path('app_admin_irrigation_index') }}" class="btn btn-outline-secondary"><i class="mdi mdi-format-list-bulleted me-1"></i>Liste</a>
+                </div>
+              </div>
+            </div>
+{% endblock %}

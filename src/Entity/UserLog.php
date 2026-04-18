@@ -29,7 +29,7 @@ class UserLog
     }
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'userLogs')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private ?User $user = null;
 
     public function getUser(): ?User

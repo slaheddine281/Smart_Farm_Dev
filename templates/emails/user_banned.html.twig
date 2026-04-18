@@ -1,0 +1,10 @@
+{% extends 'emails/base_email.html.twig' %}
+
+{% block content %}
+    <h1 style="color: #d9534f;">Alerte de Sécurité</h1>
+    <p>Bonjour {{ user.username }},</p>
+    <p>Nous vous informons qu'après révision de vos activités, votre compte a été <strong>banni</strong> par notre équipe d'administration.</p>
+    <p>Par conséquent, vous n'avez plus accès aux fonctionnalités de gestion de la plateforme.</p>
+    <p>Si vous pensez qu'il s'agit d'une erreur, vous pouvez contacter le support à l'adresse suivante : support@smartfarm.com</p>
+    <p>Cordialement,<br>L'équipe de Sécurité Smart Farm</p>
+{% endblock %}

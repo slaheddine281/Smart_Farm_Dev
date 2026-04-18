@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tâche #{{ employee_task.id }} — Smart Farm{% endblock %}
+
+{% block body %}
+<style>
+  .sf-task-show-hero {
+    background: linear-gradient(135deg, #1e4d7b 0%, #102d4d 60%, #071d33 100%);
+    border-radius:1rem; color:#fff;
+    padding:1.75rem 1.5rem; margin-bottom:1.75rem;
+    box-shadow:0 0.75rem 2rem rgba(7,29,51,0.28);
+    position:relative; overflow:hidden;
+  }
+  .sf-task-show-hero::after {
+    content:""; position:absolute;
+    right:-3rem; bottom:-3rem;
+    width:11rem; height:11rem;
+    border-radius:50%; background:rgba(255,255,255,0.06);
+    pointer-events:none;
+  }
+  .sf-task-show-hero h1 { color:#fff; font-weight:700; font-size:clamp(1.4rem,4vw,2rem); margin:0; position:relative; z-index:1; }
+  .sf-task-show-hero .sub { opacity:.85; font-size:.88rem; margin-top:.3rem; position:relative; z-index:1; }
+  .sf-stat-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:1rem; margin-bottom:1.75rem;
+  }
+  .sf-stat-box {
+    background:#fff; border-radius:.85rem;
+    padding:1rem 1.1rem;
+    border:1px solid rgba(30,77,123,0.12);
+    box-shadow:0 0.2rem 0.85rem rgba(0,0,0,0.05);
+  }
+  .sf-stat-box label {
+    display:block; font-size:.68rem;
+    text-transform:uppercase; letter-spacing:.08em;
+    color:#6b7a7e; font-weight:700; margin-bottom:.35rem;
+  }
+  .sf-stat-box .value { font-size:1.05rem; font-weight:700; color:#0f1e33; margin:0; line-height:1.3; }
+  .sf-desc-box {
+    background:#fff; border-radius:.85rem;
+    padding:1.25rem 1.5rem;
+    border:1px solid rgba(30,77,123,0.12);
+    box-shadow:0 0.2rem 0.85rem rgba(0,0,0,0.05);
+    margin-bottom:1.75rem;
+    line-height:1.7; color:#1a2d40;
+  }
+  .sf-desc-box label {
+    display:block; font-size:.68rem;
+    text-transform:uppercase; letter-spacing:.08em;
+    color:#6b7a7e; font-weight:700; margin-bottom:.5rem;
+  }
+  .sf-stars { color:#f5a623; font-size:1.2rem; }
+  .sf-emp-link {
+    display:inline-flex; align-items:center; gap:.6rem;
+    background:rgba(30,77,123,0.08);
+    border:1px solid rgba(30,77,123,0.15);
+    border-radius:.75rem;
+    padding:.6rem 1rem;
+    text-decoration:none; color:#1e4d7b;
+    font-weight:600; font-size:.95rem;
+    transition:background .15s;
+  }
+  .sf-emp-link:hover { background:rgba(30,77,123,0.14); }
+  .sf-emp-link .emp-avatar {
+    width:2rem; height:2rem; border-radius:50%;
+    background:linear-gradient(145deg,#1e4d7b,#102d4d);
+    color:#fff; font-size:.8rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sf-actions-bar {
+    margin-top:2rem; padding-top:1.5rem;
+    border-top:1px solid rgba(0,0,0,0.06);
+    display:flex; flex-wrap:wrap; gap:.75rem; align-items:center;
+  }
+  .breadcrumb { background:rgba(30,77,123,0.08); border-radius:999px; padding:.5rem 1rem; font-size:.9rem; }
+  .breadcrumb-item+.breadcrumb-item::before { color:rgba(30,77,123,0.5); }
+</style>
+
+<div class="container py-4 py-lg-5">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ path('app_employee_task_index') }}" class="text-decoration-none">Tâches</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Tâche #{{ employee_task.id }}</li>
+    </ol>
+  </nav>
+
+  <div class="sf-task-show-hero">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1><i class="fas fa-clipboard-check me-2"></i>Tâche #{{ employee_task.id }}</h1>
+        <p class="sub mb-0">
+          Date : {{ employee_task.task_date ? employee_task.task_date|date('d/m/Y') : '—' }}
+          {% if employee_task.employee %}
+          &nbsp;·&nbsp;<i class="fas fa-user me-1"></i>{{ employee_task.employee.first_name }} {{ employee_task.employee.last_name }}
+          {% endif %}
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2" style="position:relative;z-index:1;">
+        {% if is_granted('ROLE_ADMIN') %}
+          <a href="{{ path('app_employee_task_edit', {id: employee_task.id}) }}" class="btn btn-light btn-sm rounded-pill px-3">
+            <i class="fas fa-edit me-1"></i>Modifier
+          </a>
+        {% endif %}
+        <a href="{{ path('app_employee_task_index') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+          <i class="fas fa-list me-1"></i>Liste
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# ── Stats ── #}
+  <div class="sf-stat-grid">
+    <div class="sf-stat-box">
+      <label>Date</label>
+      <p class="value" style="font-size:.95rem;">{{ employee_task.task_date ? employee_task.task_date|date('d/m/Y') : '—' }}</p>
+    </div>
+    <div class="sf-stat-box">
+      <label>Note</label>
+      <p class="value">
+        {% if employee_task.rating %}
+          <span class="sf-stars">{% for i in 1..(employee_task.rating|round(0, 'floor')) %}★{% endfor %}</span>
+          <span style="font-size:.85rem;color:#6b7a7e;font-weight:600;"> {{ employee_task.rating|number_format(1) }}/5</span>
+        {% else %}
+          <span style="color:#bbb;font-size:.9rem;">Non noté</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  {# ── Description ── #}
+  <div class="sf-desc-box">
+    <label><i class="fas fa-file-alt me-1"></i>Description de la tâche</label>
+    {{ employee_task.task_description }}
+  </div>
+
+  {# ── Employé ── #}
+  {% if employee_task.employee %}
+  <h2 class="h6 text-uppercase text-muted fw-bold letter-spacing mb-2" style="letter-spacing:.06em;">Employé assigné</h2>
+  <a href="{{ path('app_employee_show', {id: employee_task.employee.id}) }}" class="sf-emp-link mb-4 d-inline-flex">
+    <span class="emp-avatar">{{ employee_task.employee.first_name|first|upper }}{{ employee_task.employee.last_name|first|upper }}</span>
+    <span>
+      <span class="d-block">{{ employee_task.employee.first_name }} {{ employee_task.employee.last_name }}</span>
+      <span class="fw-normal text-muted" style="font-size:.8rem;">{{ employee_task.employee.position ?? 'Poste non défini' }}</span>
+    </span>
+  </a>
+  {% endif %}
+
+  <div class="sf-actions-bar">
+    {% if is_granted('ROLE_ADMIN') %}
+      <a href="{{ path('app_employee_task_edit', {id: employee_task.id}) }}" class="btn btn-primary rounded-pill px-4">
+        <i class="fas fa-edit me-2"></i>Modifier la tâche
+      </a>
+      {% include 'employee_task/_delete_form.html.twig' %}
+    {% endif %}
+    <a href="{{ path('app_employee_task_index') }}" class="btn btn-link text-secondary">← Retour à la liste</a>
+  </div>
+
+</div>
+{% endblock %}

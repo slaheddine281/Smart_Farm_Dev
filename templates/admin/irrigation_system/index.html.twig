@@ -1,0 +1,159 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Admin — Systèmes d’irrigation{% endblock %}
+
+{% block body %}
+            <div class="row mb-4">
+              <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-primary bg-opacity-10 text-primary"><i class="mdi mdi-weather-pouring"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Total</p><h3 class="mb-0 fw-bold">{{ stats.total }}</h3></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-success bg-opacity-10 text-success"><i class="mdi mdi-toggle-switch"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Auto ON</p><h3 class="mb-0 fw-bold text-primary">{{ stats.automatic_on }}</h3></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-info bg-opacity-10 text-info"><i class="mdi mdi-account-check"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Avec propriétaire</p><h3 class="mb-0 fw-bold">{{ stats.with_owner }}</h3></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="mdi mdi-account-off-outline"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Sans propriétaire</p><h3 class="mb-0 fw-bold">{{ stats.without_owner }}</h3></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <div>
+                    <h2 class="mb-1">Systèmes d’irrigation</h2>
+                    <p class="text-muted small mb-0">Recherche instantanée & filtres</p>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <a href="{{ path('app_admin_irrigation_new') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-plus me-1"></i>Nouveau</a>
+                    <a href="{{ path('app_dash') }}" class="btn btn-outline-secondary btn-sm"><i class="mdi mdi-view-dashboard me-1"></i>Dashboard</a>
+                  </div>
+                </div>
+
+                <div class="sf-admin-toolbar mb-3">
+                  <div class="row g-3 align-items-end">
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1" for="irrigation-search"><i class="mdi mdi-magnify me-1"></i>Recherche</label>
+                    <input type="search" id="irrigation-search" class="form-control" placeholder="Zone, statut, email, ID…" autocomplete="off">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1" for="irrigation-sort">Tri</label>
+                    <select id="irrigation-sort" class="form-select">
+                      <option value="id:DESC">ID ↓</option>
+                      <option value="id:ASC">ID ↑</option>
+                      <option value="zone:ASC">Zone A→Z</option>
+                      <option value="zone:DESC">Zone Z→A</option>
+                      <option value="status:ASC">Statut A→Z</option>
+                      <option value="user:ASC">Utilisateur A→Z</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1" for="irrigation-auto">Mode auto</label>
+                    <select id="irrigation-auto" class="form-select">
+                      <option value="all">Tous</option>
+                      <option value="1">Automatique ON</option>
+                      <option value="0">OFF / nul</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 text-md-end">
+                    <span class="badge bg-light text-dark border px-3 py-2">Résultats : <strong id="irrigation-result-count">{{ irrigation_systems|length }}</strong></span>
+                  </div>
+                  </div>
+                </div>
+
+                <div class="table-responsive sf-admin-table-wrap">
+                  <table class="table table-hover align-middle select-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Zone</th>
+                        <th>Utilisateur</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="irrigation-table-body">
+                      {% include 'admin/irrigation_system/_table_body.html.twig' %}
+                    </tbody>
+                  </table>
+                </div>
+                <div id="irrigation-search-loader" class="text-center py-3 d-none">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                  <span class="visually-hidden">Chargement</span>
+                </div>
+              </div>
+            </div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function () {
+  const searchInput = document.getElementById('irrigation-search');
+  const sortSelect = document.getElementById('irrigation-sort');
+  const autoSelect = document.getElementById('irrigation-auto');
+  const tableBody = document.getElementById('irrigation-table-body');
+  const loader = document.getElementById('irrigation-search-loader');
+  const countEl = document.getElementById('irrigation-result-count');
+  let timeout = null;
+  const ajaxUrl = {{ path('app_admin_irrigation_search_ajax')|json_encode|raw }};
+
+  function countRows() {
+    if (!tableBody || !countEl) return;
+    let n = 0;
+    tableBody.querySelectorAll('tr').forEach(function (tr) {
+      if (!tr.querySelector('td[colspan]')) n += 1;
+    });
+    countEl.textContent = n;
+  }
+
+  function load() {
+    if (!tableBody) return;
+    const sortVal = (sortSelect && sortSelect.value) ? sortSelect.value.split(':') : ['id', 'DESC'];
+    const params = new URLSearchParams({
+      search: searchInput ? searchInput.value : '',
+      sortBy: sortVal[0],
+      order: sortVal[1] || 'DESC',
+      auto: autoSelect ? autoSelect.value : 'all'
+    });
+    loader && loader.classList.remove('d-none');
+    fetch(ajaxUrl + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        tableBody.innerHTML = html;
+        countRows();
+        loader && loader.classList.add('d-none');
+      })
+      .catch(function () { loader && loader.classList.add('d-none'); });
+  }
+
+  countRows();
+  if (searchInput) searchInput.addEventListener('input', function () {
+    clearTimeout(timeout);
+    timeout = setTimeout(load, 320);
+  });
+  if (sortSelect) sortSelect.addEventListener('change', load);
+  if (autoSelect) autoSelect.addEventListener('change', load);
+})();
+</script>
+{% endblock %}

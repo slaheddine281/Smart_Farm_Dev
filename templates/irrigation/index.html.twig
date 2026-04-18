@@ -1,0 +1,245 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes irrigations — Smart Farm{% endblock %}
+
+{% block body %}
+<style>
+  .sf-irrigation-hero {
+    background: linear-gradient(135deg, #348e37 0%, #1e5c22 55%, #0f3d12 100%);
+    border-radius: 1rem;
+    color: #fff;
+    padding: 2rem 1.75rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0.75rem 2rem rgba(15, 61, 18, 0.28);
+    position: relative;
+    overflow: hidden;
+  }
+  .sf-irrigation-hero::after {
+    content: "";
+    position: absolute;
+    right: -2rem;
+    top: -2rem;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .sf-irrigation-hero h1 { color: #fff; font-weight: 700; letter-spacing: -0.02em; }
+  .sf-irrigation-hero .lead { color: rgba(255,255,255,0.88); font-size: 1rem; max-width: 36rem; }
+  .sf-stat-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sf-zone-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.35rem 1.25rem rgba(0,0,0,0.08);
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .sf-zone-card:hover {
+    box-shadow: 0 0.5rem 1.75rem rgba(0,0,0,0.12);
+  }
+  .sf-zone-card .card-top {
+    background: linear-gradient(90deg, #f8fdf8 0%, #fff 100%);
+    border-bottom: 1px solid rgba(52, 142, 55, 0.12);
+    padding: 1.25rem 1.5rem;
+  }
+  .sf-zone-card .zone-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(145deg, #348e37, #2a732d);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+  .sf-zone-card .zone-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1a3d1c;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .sf-badge-sensors {
+    background: rgba(52, 142, 55, 0.12);
+    color: #2a732d;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+  }
+  .sf-table-wrap { border-radius: 0 0 1rem 1rem; }
+  .sf-table-wrap table thead th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: #5c6b5e;
+    border-bottom-width: 1px;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+  }
+  .sf-table-wrap table tbody td { vertical-align: middle; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .sf-metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2c3e2d;
+  }
+  .sf-metric i { color: #348e37; opacity: 0.85; }
+  .sf-card-footer-actions {
+    background: linear-gradient(180deg, #fafdfb 0%, #f4faf4 100%);
+    border-top: 1px solid rgba(0,0,0,0.05);
+    padding: 1rem 1.25rem;
+  }
+  .sf-empty-state {
+    border-radius: 1rem;
+    border: 2px dashed rgba(52, 142, 55, 0.25);
+    background: #fafdfb;
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+  .sf-empty-state .sf-empty-icon {
+    font-size: 3.5rem;
+    color: rgba(52, 142, 55, 0.35);
+    margin-bottom: 1rem;
+  }
+  .sf-btn-cta {
+    border-radius: 999px;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 0.25rem 0.85rem rgba(52, 142, 55, 0.35);
+  }
+  @media (max-width: 575.98px) {
+    .sf-irrigation-hero { padding: 1.5rem 1.25rem; }
+    .sf-zone-card .card-top .d-flex { flex-direction: column; align-items: flex-start !important; }
+  }
+</style>
+
+<div class="container py-4 py-lg-5">
+    {# Résumé global #}
+    {% set totalSensors = 0 %}
+    {% for sys in irrigation_systems %}
+        {% set totalSensors = totalSensors + sys.soilSensors|length %}
+    {% endfor %}
+
+    <div class="sf-irrigation-hero">
+        <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+            <div class="col-lg-8">
+                <p class="text-uppercase small mb-2 opacity-75 letter-spacing">Espace agriculteur</p>
+                <h1 class="display-6 mb-2">Mes irrigations</h1>
+                <p class="lead mb-0">Visualisez chaque zone, suivez l’humidité et la température des capteurs sol rattachés.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end mb-3">
+                    <span class="sf-stat-pill"><i class="fas fa-tint"></i> {{ irrigation_systems|length }} zone{{ irrigation_systems|length > 1 ? 's' : '' }}</span>
+                    <span class="sf-stat-pill"><i class="fas fa-leaf"></i> {{ totalSensors }} capteur{{ totalSensors > 1 ? 's' : '' }}</span>
+                </div>
+                <a href="{{ path('app_irrigation_new') }}" class="btn btn-light sf-btn-cta text-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Nouveau système
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% for i in irrigation_systems %}
+    <div class="card sf-zone-card">
+        <div class="card-top">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="zone-icon" aria-hidden="true"><i class="fas fa-water"></i></div>
+                    <div>
+                        <h2 class="zone-title">{{ i.zoneName ?? 'Système #' ~ i.id }}</h2>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <span class="sf-badge-sensors"><i class="fas fa-microchip me-1"></i>{{ i.soilSensors|length }} capteur{{ i.soilSensors|length > 1 ? 's' : '' }} sol</span>
+                            {% if i.status %}
+                            <span class="badge bg-white text-secondary border">{{ i.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_irrigation_show', { id: i.id }) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <i class="fas fa-eye me-1"></i> Fiche
+                    </a>
+                    <a href="{{ path('app_irrigation_edit', { id: i.id }) }}" class="btn btn-primary btn-sm rounded-pill px-3">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            {% if i.soilSensors is not empty %}
+            <div class="table-responsive sf-table-wrap">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Capteur</th>
+                            <th>Emplacement</th>
+                            <th>Humidité</th>
+                            <th>Température</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in i.soilSensors %}
+                        <tr>
+                            <td class="ps-4 text-muted small font-monospace">#{{ s.id }}</td>
+                            <td><span class="fw-semibold text-dark">{{ s.location ?? '—' }}</span></td>
+                            <td>
+                                <span class="sf-metric"><i class="fas fa-tint"></i> {{ s.humidityLevel ?? '—' }}{% if s.humidityLevel is not null %} %{% endif %}</span>
+                            </td>
+                            <td>
+                                <span class="sf-metric"><i class="fas fa-thermometer-half"></i> {{ s.temperature ?? '—' }}{% if s.temperature is not null %} °C{% endif %}</span>
+                            </td>
+                            <td class="text-end text-nowrap pe-4">
+                                <a href="{{ path('app_soil_sensor_show', { id: s.id }) }}" class="btn btn-sm btn-outline-primary rounded-pill">Voir</a>
+                                <a href="{{ path('app_soil_sensor_edit', { id: s.id }) }}" class="btn btn-sm btn-outline-secondary rounded-pill">Modifier</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="px-4 py-4 text-center text-muted">
+                <i class="fas fa-seedling fa-2x mb-2 d-block opacity-50"></i>
+                Aucun capteur sol sur cette zone pour l’instant.
+            </div>
+            {% endif %}
+
+            <div class="sf-card-footer-actions">
+                <a href="{{ path('app_soil_sensor_new', { irrigation: i.id }) }}" class="btn btn-success rounded-pill">
+                    <i class="fas fa-plus me-2"></i>Ajouter un capteur sol
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="sf-empty-state">
+        <div class="sf-empty-icon"><i class="fas fa-cloud-rain"></i></div>
+        <h2 class="h4 text-dark mb-2">Aucune irrigation enregistrée</h2>
+        <p class="text-muted mb-4 mx-auto" style="max-width: 26rem;">Créez votre premier système pour suivre l’arrosage, puis rattachez des capteurs de sol par zone.</p>
+        <a href="{{ path('app_irrigation_new') }}" class="btn btn-primary btn-lg sf-btn-cta">
+            <i class="fas fa-plus-circle me-2"></i>Créer mon premier système
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

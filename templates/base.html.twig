@@ -27,6 +27,30 @@
 
         <!-- Template Stylesheet -->
         <link href="/assets/farmfresh/css/style.css" rel="stylesheet">
+        
+        <style>
+          /* Styliser le bouton Google Translate pour le Frontend */
+          .goog-te-combo {
+              padding: 6px 10px;
+              border-radius: 6px;
+              border: 1px solid #ffffff;
+              background-color: transparent;
+              color: #ffffff;
+              font-family: 'Open Sans', sans-serif;
+              font-weight: 500;
+              cursor: pointer;
+              outline: none;
+          }
+          .col-lg-3 .goog-te-combo { color: #333; border-color: #ccc; } /* Black if on mobile depending on alignment */
+          
+          /* Cacher la bannière supérieure affreuse de Google et ses logos */
+          iframe.goog-te-banner-frame.skiptranslate,
+          .goog-te-banner-frame { display: none !important; visibility: hidden !important; border: none !important; }
+          body { top: 0px !important; position: static !important; min-height: 100vh !important; }
+          .goog-logo-link { display: none !important; }
+          .goog-te-gadget { color: transparent !important; }
+          .goog-te-gadget .goog-te-combo { margin: 0; }
+        </style>
     {% endblock %}
 </head>
 <body>
@@ -83,8 +107,28 @@
                     </div>
                 </div>
                 <a href="{{ path('app_contact') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_contact' %}active{% endif %}">Contact</a>
+
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle {% if 'app_employee' in app.request.get('_route') %}active{% endif %}" data-bs-toggle="dropdown">Gestion employés</a>
+                    <div class="dropdown-menu m-0">
+                        <a href="{{ path('app_employee_index') }}" class="dropdown-item">Liste des employés</a>
+                        <a href="{{ path('app_employee_task_index') }}" class="dropdown-item">Liste des tâches</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ path('app_employee_new') }}" class="dropdown-item">Ajouter un employé</a>
+                            <a href="{{ path('app_employee_task_new') }}" class="dropdown-item">Ajouter une tâche</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if app.user and is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+                {% set farmRoute = app.request.get('_route')|default('') %}
+                <a href="{{ path('app_irrigation_index') }}" class="nav-item nav-link {% if farmRoute starts with 'app_irrigation' or farmRoute starts with 'app_soil_sensor' %}active{% endif %}">Mes irrigations</a>
+                {% endif %}
                 
                 {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_dash') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_dash' %}active{% endif %}" style="color: #FFD700 !important;"><b>Dashboard</b></a>
+                    <a href="{{ path('app_admin_statistics') }}" class="nav-item nav-link {% if app.request.get('_route') == 'app_admin_statistics' %}active{% endif %}" style="color: #FFD700 !important;"><b>Analyse & Stats</b></a>
                     <a href="{{ path('app_user_index') }}" class="nav-item nav-link {% if 'app_user' in app.request.get('_route') %}active{% endif %}" style="color: #FFD700 !important;"><b>Gestion Utilisateurs</b></a>
                 {% endif %}
 
@@ -100,6 +144,10 @@
                     <a href="{{ path('app_login') }}" class="nav-item nav-link" style="color: #FFD700 !important;"><b>Se connecter</b></a>
                     <a href="{{ path('app_user_new') }}" class="nav-item nav-link" style="color: #FFD700 !important;"><b>S'inscrire</b></a>
                 {% endif %}
+                
+                <div class="nav-item ms-lg-3 align-self-center mt-3 mt-lg-0">
+                    <div id="google_translate_element"></div>
+                </div>
             </div>
         </div>
     </nav>
@@ -195,6 +243,17 @@
 
         <!-- Template Javascript -->
         <script src="/assets/farmfresh/js/main.js"></script>
+
+        <!-- Google Translate Widget Javascript -->
+        <script type="text/javascript">
+          function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+              pageLanguage: 'fr', 
+              includedLanguages: 'en,es,de,ar,it,pt'
+            }, 'google_translate_element');
+          }
+        </script>
+        <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     {% endblock %}
 </body>
 </html>

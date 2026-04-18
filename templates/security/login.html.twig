@@ -23,7 +23,14 @@
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-5">
                         {% if error %}
-                            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                            <div class="alert alert-danger mb-3">
+                                {{ error.messageKey|trans(error.messageData, 'security') }}
+                            </div>
+                            <div class="text-center mb-4">
+                                <a href="{{ path('app_forgot_password') }}" class="btn btn-outline-warning btn-sm">
+                                    <i class="fa fa-key me-1"></i> Mot de passe oublié ?
+                                </a>
+                            </div>
                         {% endif %}
 
                         <form method="post" action="{{ path('app_login') }}" novalidate>

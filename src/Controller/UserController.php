@@ -21,7 +21,7 @@ class UserController extends AbstractController
     public function afterLogin(): Response
     {
         if ($this->isGranted('ROLE_ADMIN')) {
-            return $this->redirectToRoute('app_user_index');
+            return $this->redirectToRoute('app_dash');
         }
         return $this->redirectToRoute('app_profile');
     }
@@ -56,11 +56,18 @@ class UserController extends AbstractController
 
         $users = $userRepository->findBySearchAndSort($search, $sortBy, $order);
 
+        $stats = [
+            'total' => $userRepository->count([]),
+            'admins' => $userRepository->count(['role' => 'ROLE_ADMIN']),
+            'banned' => $userRepository->count(['isBanned' => true]),
+        ];
+
         return $this->render('user/index.html.twig', [
             'users' => $users,
             'search' => $search,
             'sortBy' => $sortBy,
             'order' => $order,
+            'stats' => $stats,
         ]);
     }
 
@@ -80,7 +87,7 @@ class UserController extends AbstractController
     }
 
     #[Route('/new', name: 'app_user_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $userPasswordHasher, \App\Service\ReCaptchaVerifier $reCaptchaVerifier): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, UserPasswordHasherInterface $userPasswordHasher, \App\Service\ReCaptchaVerifier $reCaptchaVerifier, \App\Service\MailerService $mailerService): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -122,6 +129,13 @@ class UserController extends AbstractController
 
             $entityManager->persist($user);
             $entityManager->flush();
+
+            // Send Welcome Email
+            try {
+                $mailerService->sendWelcomeEmail($user);
+            } catch (\Exception $e) {
+                // Silently log or handle mailer errors
+            }
 
             if ($this->isGranted('ROLE_ADMIN')) {
                 return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
@@ -190,6 +204,8 @@ class UserController extends AbstractController
             $entityManager->remove($user);
             $entityManager->flush();
             $this->addFlash('success', 'Utilisateur supprimé avec succès.');
+        } else {
+            $this->addFlash('danger', 'Échec de la suppression : Jeton CSRF invalide.');
         }
 
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
@@ -197,7 +213,7 @@ class UserController extends AbstractController
 
     #[Route('/{id}/ban', name: 'app_user_ban', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function ban(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function ban(Request $request, User $user, EntityManagerInterface $entityManager, \App\Service\MailerService $mailerService): Response
     {
         if ($user === $this->getUser()) {
             $this->addFlash('danger', 'Vous ne pouvez pas vous bannir vous-même.');
@@ -207,6 +223,16 @@ class UserController extends AbstractController
         if ($this->isCsrfTokenValid('ban'.$user->getId(), $request->request->get('_token'))) {
             $user->setIsBanned(true);
             $entityManager->flush();
+
+            // Send Ban Emails
+            try {
+                $mailerService->sendBanEmailToUser($user);
+                /** @var User $loggedAdmin */
+                $loggedAdmin = $this->getUser();
+                $mailerService->sendBanEmailToAdmin($user, $loggedAdmin);
+            } catch (\Exception $e) {
+            }
+
             $this->addFlash('success', 'Utilisateur banni avec succès.');
         } else {
             $this->addFlash('danger', 'Jeton CSRF invalide.');

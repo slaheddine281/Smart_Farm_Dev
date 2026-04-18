@@ -1,0 +1,54 @@
+<style>
+  /* Champ date/heure natif (calendrier + heure) */
+  input[type="datetime-local"].form-control {
+    min-height: calc(1.5em + 0.75rem + 2px);
+  }
+</style>
+{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'sf-form-admin' } }) }}
+  {% if form.vars.submitted and not form.vars.valid %}
+    <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
+      <strong><i class="mdi mdi-alert-circle-outline me-1"></i>Corrigez les champs indiqués ci-dessous.</strong>
+      <span class="d-block small mt-1 mb-0">Le détail apparaît sous chaque champ concerné.</span>
+      {% if form.vars.errors|length > 0 %}
+        <div class="mt-2 mb-0 small">{{ form_errors(form) }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="card card-rounded border-0 shadow-sm sf-form-card mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+        <span class="mdi mdi-water text-primary fs-4"></span>
+        <div>
+          <h5 class="card-title mb-0">Rattachement</h5>
+          <p class="text-muted small mb-0">Lier le capteur à un système d’irrigation</p>
+        </div>
+      </div>
+      {{ form_row(form.irrigationSystem) }}
+      {{ form_row(form.location) }}
+    </div>
+  </div>
+
+  <div class="card card-rounded border-0 shadow-sm sf-form-card mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+        <span class="mdi mdi-chart-bell-curve-cumulative text-primary fs-4"></span>
+        <div>
+          <h5 class="card-title mb-0">Mesures</h5>
+          <p class="text-muted small mb-0">Humidité, température et dernière lecture</p>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">{{ form_row(form.humidityLevel) }}</div>
+        <div class="col-md-6">{{ form_row(form.temperature) }}</div>
+        <div class="col-md-6">{{ form_row(form.lastMeasurementDate) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sf-form-actions d-flex flex-wrap gap-2 align-items-center">
+    <button type="submit" class="btn btn-primary btn-lg px-4">
+      <i class="mdi mdi-content-save me-1"></i> Enregistrer
+    </button>
+    <span class="text-muted small">Humidité, température et date de dernière mesure sont obligatoires.</span>
+  </div>
+{{ form_end(form) }}
