@@ -1,0 +1,41 @@
+# Configuration Upsun pour Smart Farm (Symfony 6.4)
+
+applications:
+    smartfarm:
+        source:
+            root: "/"
+        
+        type: "php:8.2"
+        
+        variables:
+            env:
+                APP_ENV: "prod"
+                APP_DEBUG: "0"
+
+        relationships:
+            database: "db:mysql"
+
+        web:
+            locations:
+                "/":
+                    root: "public"
+                    expires: 1h
+                    passthru: "/index.php"
+
+        mounts:
+            "/var": { source: local, source_path: var }
+            "/public/uploads": { source: local, source_path: uploads }
+
+        hooks:
+            build: |
+                set -e
+                composer install --no-dev --optimize-autoloader
+            
+            deploy: |
+                set -e
+                php bin/console doctrine:migrations:migrate --no-interaction
+
+services:
+    db:
+        type: mariadb:10.6
+        disk: 1024
