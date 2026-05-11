@@ -8,6 +8,10 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
+        options:
+            1002: "SET NAMES utf8mb4, sql_mode=(SELECT CONCAT(@@sql_mode, ',STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO'))"
+            # 1002 is PDO::MYSQL_ATTR_INIT_COMMAND
+
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
@@ -22,6 +26,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+            AppEmbeddable:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Embeddable'
+                prefix: 'App\Embeddable'
+                alias: AppEmbeddable
 
 when@test:
     doctrine:

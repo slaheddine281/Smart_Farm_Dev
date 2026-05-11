@@ -8,7 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 use App\Repository\StockRepository;
-
+use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: StockRepository::class)]
 #[ORM\Table(name: 'stocks')]
 class Stock
@@ -58,16 +58,18 @@ class Stock
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $quantity = null;
+    #[Assert\NotNull(message: 'La quantité est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'La quantité doit être positive ou nulle.')]
+    private ?string $quantity = null;
 
     public function getQuantity(): ?float
     {
-        return $this->quantity;
+        return $this->quantity !== null ? (float) $this->quantity : null;
     }
 
     public function setQuantity(?float $quantity): self
     {
-        $this->quantity = $quantity;
+        $this->quantity = $quantity !== null ? (string) $quantity : null;
         return $this;
     }
 
@@ -85,7 +87,8 @@ class Stock
         return $this;
     }
 
-    #[ORM\OneToMany(targetEntity: StockMovement::class, mappedBy: 'stock')]
+    /** @var Collection<int, StockMovement> */
+    #[ORM\OneToMany(targetEntity: StockMovement::class, mappedBy: 'stock', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $stockMovements;
 
     public function __construct()
@@ -98,9 +101,6 @@ class Stock
      */
     public function getStockMovements(): Collection
     {
-        if (!$this->stockMovements instanceof Collection) {
-            $this->stockMovements = new ArrayCollection();
-        }
         return $this->stockMovements;
     }
 

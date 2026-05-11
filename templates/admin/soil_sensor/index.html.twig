@@ -1,0 +1,150 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Admin — Capteurs sol{% endblock %}
+
+{% block body %}
+            <div class="row mb-4">
+              <div class="col-sm-6 col-xl-4 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-warning bg-opacity-10 text-warning"><i class="mdi mdi-leaf"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Total capteurs</p><h3 class="mb-0 fw-bold">{{ stats.total }}</h3></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-4 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-success bg-opacity-10 text-success"><i class="mdi mdi-link-variant"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Liés irrigation</p><h3 class="mb-0 fw-bold text-success">{{ stats.linked }}</h3></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-4 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-danger bg-opacity-10 text-danger"><i class="mdi mdi-link-off"></i></div>
+                    <div><p class="text-muted mb-0 small text-uppercase">Sans irrigation</p><h3 class="mb-0 fw-bold">{{ stats.orphan }}</h3></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <div>
+                    <h2 class="mb-1">Capteurs de sol</h2>
+                    <p class="text-muted small mb-0">Recherche instantanée & filtres</p>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <a href="{{ path('app_admin_soil_sensor_new') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-plus me-1"></i>Nouveau</a>
+                    <a href="{{ path('app_dash') }}" class="btn btn-outline-secondary btn-sm"><i class="mdi mdi-view-dashboard me-1"></i>Dashboard</a>
+                  </div>
+                </div>
+
+                <div class="sf-admin-toolbar mb-3">
+                  <div class="row g-3 align-items-end">
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1" for="soil-search"><i class="mdi mdi-magnify me-1"></i>Recherche</label>
+                    <input type="search" id="soil-search" class="form-control" placeholder="Emplacement, zone, email, ID…" autocomplete="off">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1" for="soil-sort">Tri</label>
+                    <select id="soil-sort" class="form-select">
+                      <option value="id:DESC">ID ↓</option>
+                      <option value="id:ASC">ID ↑</option>
+                      <option value="location:ASC">Emplacement A→Z</option>
+                      <option value="location:DESC">Emplacement Z→A</option>
+                      <option value="irrigation:ASC">Irrigation A→Z</option>
+                      <option value="owner:ASC">Propriétaire A→Z</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1" for="soil-linked">Lien irrigation</label>
+                    <select id="soil-linked" class="form-select">
+                      <option value="all">Tous</option>
+                      <option value="1">Avec irrigation</option>
+                      <option value="0">Sans irrigation</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 text-md-end">
+                    <span class="badge bg-light text-dark border px-3 py-2">Résultats : <strong id="soil-result-count">{{ soil_sensors|length }}</strong></span>
+                  </div>
+                  </div>
+                </div>
+
+                <div class="table-responsive sf-admin-table-wrap">
+                  <table class="table table-hover align-middle select-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Emplacement</th>
+                        <th>Irrigation</th>
+                        <th>Propriétaire</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="soil-table-body">
+                      {% include 'admin/soil_sensor/_table_body.html.twig' %}
+                    </tbody>
+                  </table>
+                </div>
+                <div id="soil-search-loader" class="text-center py-3 d-none">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                </div>
+              </div>
+            </div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function () {
+  const searchInput = document.getElementById('soil-search');
+  const sortSelect = document.getElementById('soil-sort');
+  const linkedSelect = document.getElementById('soil-linked');
+  const tableBody = document.getElementById('soil-table-body');
+  const loader = document.getElementById('soil-search-loader');
+  const countEl = document.getElementById('soil-result-count');
+  let timeout = null;
+  const ajaxUrl = {{ path('app_admin_soil_sensor_search_ajax')|json_encode|raw }};
+
+  function countRows() {
+    if (!tableBody || !countEl) return;
+    let n = 0;
+    tableBody.querySelectorAll('tr').forEach(function (tr) {
+      if (!tr.querySelector('td[colspan]')) n += 1;
+    });
+    countEl.textContent = n;
+  }
+
+  function load() {
+    if (!tableBody) return;
+    const sortVal = (sortSelect && sortSelect.value) ? sortSelect.value.split(':') : ['id', 'DESC'];
+    const params = new URLSearchParams({
+      search: searchInput ? searchInput.value : '',
+      sortBy: sortVal[0],
+      order: sortVal[1] || 'DESC',
+      linked: linkedSelect ? linkedSelect.value : 'all'
+    });
+    loader && loader.classList.remove('d-none');
+    fetch(ajaxUrl + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        tableBody.innerHTML = html;
+        countRows();
+        loader && loader.classList.add('d-none');
+      })
+      .catch(function () { loader && loader.classList.add('d-none'); });
+  }
+
+  countRows();
+  if (searchInput) searchInput.addEventListener('input', function () {
+    clearTimeout(timeout);
+    timeout = setTimeout(load, 320);
+  });
+  if (sortSelect) sortSelect.addEventListener('change', load);
+  if (linkedSelect) linkedSelect.addEventListener('change', load);
+})();
+</script>
+{% endblock %}

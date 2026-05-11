@@ -18,9 +18,9 @@ class TestAuthController extends AbstractController
             return new Response('
                 <div style="padding: 20px; font-family: Arial;">
                     <h1>✅ Connexion réussie !</h1>
-                    <p><strong>Email:</strong> ' . $user->getEmail() . '</p>
-                    <p><strong>Username:</strong> ' . $user->getUsername() . '</p>
-                    <p><strong>Rôle:</strong> ' . $user->getRole() . '</p>
+                    <p><strong>Email:</strong> ' . (method_exists($user, 'getEmail') ? $user->getEmail() : 'N/A') . '</p>
+                    <p><strong>Identifier:</strong> ' . $user->getUserIdentifier() . '</p>
+                    <p><strong>Rôles:</strong> ' . implode(', ', $user->getRoles()) . '</p>
                     <p><strong>Connecté:</strong> OUI</p>
                     <hr>
                     <a href="' . $this->generateUrl('app_user_index') . '">→ Aller à la gestion des utilisateurs</a><br><br>

@@ -1,0 +1,103 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Détails Tâche #{{ employee_task.id }} — Smart Farm{% endblock %}
+
+{% block body %}
+    <div class="sf-dash-hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <h2 class="mb-1 text-white"><i class="mdi mdi-calendar-search me-2"></i>Détails de la Mission #{{ employee_task.id }}</h2>
+                <p class="lead mb-0 text-white-50">Consultez les objectifs et le statut de cette tâche</p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if is_granted('ROLE_ADMIN') %}
+                    {% set is_past = employee_task.taskDate|date('Y-m-d') <= "now"|date('Y-m-d') %}
+                    <a href="{{ path('app_employee_task_edit', {id: employee_task.id}) }}" class="btn btn-{{ is_past and not employee_task.rating ? 'warning text-dark' : 'light text-primary' }} btn-sm fw-bold px-3">
+                        <i class="mdi mdi-{{ is_past and not employee_task.rating ? 'star' : 'pencil' }} me-1"></i> {{ is_past and not employee_task.rating ? 'Noter' : 'Modifier' }}
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_employee_task_index') }}" class="btn btn-outline-light btn-sm px-3">
+                    <i class="mdi mdi-arrow-left me-1"></i> Liste
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card card-rounded border-0 shadow-sm mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Description de la mission</label>
+                            <h4 class="text-dark fw-bold" style="line-height: 1.6;">{{ employee_task.taskDescription }}</h4>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mt-2">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <label class="text-muted small text-uppercase fw-bold d-block mb-1">Date d'échéance</label>
+                                <span class="h6 mb-0 text-dark font-monospace"><i class="mdi mdi-calendar-outline me-1"></i>{{ employee_task.taskDate ? employee_task.taskDate|date('d F Y') : 'Non définie' }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <label class="text-muted small text-uppercase fw-bold d-block mb-1">Heure de début</label>
+                                <span class="h6 mb-0 text-dark font-monospace"><i class="mdi mdi-clock-outline me-1"></i>{{ employee_task.startTime ? employee_task.startTime|date('H:i') : '—' }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <label class="text-muted small text-uppercase fw-bold d-block mb-1">Performance</label>
+                                {% if employee_task.rating %}
+                                    <span class="h6 mb-0 text-warning"><i class="mdi mdi-star"></i> {{ employee_task.rating }}/5</span>
+                                {% else %}
+                                    <span class="badge badge-opacity-secondary">Non notée</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card card-rounded border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4">Intervenant</h5>
+                    {% if employee_task.employee %}
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="sf-stat-icon bg-primary bg-opacity-10 text-primary" style="width: 50px; height: 50px;">
+                                {{ employee_task.employee.firstName|first|upper }}{{ employee_task.employee.lastName|first|upper }}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ employee_task.employee.firstName }} {{ employee_task.employee.lastName }}</h6>
+                                <p class="text-muted small mb-0">{{ employee_task.employee.position|capitalize }}</p>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <a href="{{ path('app_employee_show', {id: employee_task.employee.id}) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="mdi mdi-account-card-details me-1"></i> Voir le profil complet
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning small border-0 py-2">
+                            <i class="mdi mdi-alert-circle-outline me-1"></i> Aucun employé assigné.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <div class="card card-rounded border-0 shadow-sm bg-danger bg-opacity-10">
+                    <div class="card-body p-4">
+                        <h6 class="text-danger fw-bold mb-3">Zone de danger</h6>
+                        <p class="text-muted small mb-3">La suppression d'une tâche est irréversible.</p>
+                        {% include 'employee_task/_delete_form.html.twig' %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

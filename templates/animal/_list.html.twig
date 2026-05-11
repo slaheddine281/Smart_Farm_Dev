@@ -1,0 +1,52 @@
+{% for animal in animals %}
+    <tr style="transition: all 0.2s ease;">
+        <td class="ps-3 fw-bold text-secondary">#{{ animal.id }}</td>
+        <td>
+            <div class="d-flex align-items-center">
+                <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                    {% if animal.type|lower == 'vache' or animal.type|lower == 'bovin' %}
+                        <i class="mdi mdi-cow text-primary"></i>
+                    {% elseif animal.type|lower == 'mouton' or animal.type|lower == 'ovin' %}
+                        <i class="mdi mdi-sheep text-secondary"></i>
+                    {% elseif animal.type|lower == 'poule' or animal.type|lower == 'volaille' %}
+                        <i class="mdi mdi-bird text-warning"></i>
+                    {% else %}
+                        <i class="mdi mdi-paw text-success"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">{{ animal.type|capitalize }}</h6>
+                    <small class="text-muted">{{ animal.breed }}</small>
+                </div>
+            </div>
+        </td>
+        <td>{{ animal.birthDate ? animal.birthDate|date('d/m/Y') : '<span class="text-muted fst-italic">Non renseignée</span>'|raw }}</td>
+        <td>
+            {% set status_class = 'bg-success' %}
+            {% if animal.healthStatus|lower == 'malade' or animal.healthStatus|lower == 'blessé' %}
+                {% set status_class = 'bg-danger' %}
+            {% elseif animal.healthStatus|lower == 'moyen' or animal.healthStatus|lower == 'faible' %}
+                {% set status_class = 'bg-warning text-dark' %}
+            {% endif %}
+            <span class="badge rounded-pill {{ status_class }} px-3 py-2 fw-medium">
+                {{ animal.healthStatus }}
+            </span>
+        </td>
+        <td class="text-end pe-3">
+            <a href="{{ path('app_animal_show', {'id': animal.id}) }}" class="btn btn-sm btn-outline-info rounded-circle me-1" title="Voir le passeport" style="width: 35px; height: 35px; padding: 6px;">
+                <i class="mdi mdi-eye"></i>
+            </a>
+            <a href="{{ path('app_animal_edit', {'id': animal.id}) }}" class="btn btn-sm btn-outline-primary rounded-circle" title="Modifier" style="width: 35px; height: 35px; padding: 6px;">
+                <i class="mdi mdi-pencil"></i>
+            </a>
+        </td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="5" class="text-center py-5 text-muted">
+            <div class="mb-3"><i class="mdi mdi-ghost fa-3x opacity-25"></i></div>
+            <h5>Aucun résultat trouvé</h5>
+            <p class="mb-0">Ajustez vos filtres de recherche.</p>
+        </td>
+    </tr>
+{% endfor %}

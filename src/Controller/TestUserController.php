@@ -16,7 +16,7 @@ class TestUserController extends AbstractController
     {
         // Vérifier si l'utilisateur existe déjà
         $userRepository = $entityManager->getRepository(User::class);
-        $existingUser = $userRepository->findOneBy(['email' => 'fawzi.teffahi@gmail.com']);
+        $existingUser = $userRepository->findOneBy(['email.email' => 'fawzi.teffahi@gmail.com']);
         
         if ($existingUser) {
             // Mettre à jour le mot de passe

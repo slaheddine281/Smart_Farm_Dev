@@ -29,19 +29,78 @@ class AnimalProduction
         return $this;
     }
 
-    #[ORM\Column(type: 'integer', nullable: true)]
-    private ?int $animal_id = null;
+    #[ORM\ManyToOne(targetEntity: Animal::class)]
+    #[ORM\JoinColumn(name: "animal_id", referencedColumnName: "id", nullable: true)]
+    private ?Animal $animal = null;
 
-    public function getAnimal_id(): ?int
+    public function getAnimal(): ?Animal
     {
-        return $this->animal_id;
+        return $this->animal;
     }
 
-    public function setAnimal_id(?int $animal_id): self
+    public function setAnimal(?Animal $animal): self
     {
-        $this->animal_id = $animal_id;
+        $this->animal = $animal;
         return $this;
     }
+
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $quality = null;
+
+    public function getQuality(): ?string
+    {
+        return $this->quality;
+    }
+
+    public function setQuality(?string $quality): self
+    {
+        $this->quality = $quality;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    private ?string $unit = 'kg';
+
+    public function getUnit(): ?string
+    {
+        return $this->unit;
+    }
+
+    public function setUnit(?string $unit): self
+    {
+        $this->unit = $unit;
+        return $this;
+    }
+
+    #[ORM\ManyToOne(targetEntity: Employee::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Employee $collectedBy = null;
+
+    public function getCollectedBy(): ?Employee
+    {
+        return $this->collectedBy;
+    }
+
+    public function setCollectedBy(?Employee $collectedBy): self
+    {
+        $this->collectedBy = $collectedBy;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $storageLocation = null;
+
+    public function getStorageLocation(): ?string
+    {
+        return $this->storageLocation;
+    }
+
+    public function setStorageLocation(?string $storageLocation): self
+    {
+        $this->storageLocation = $storageLocation;
+        return $this;
+    }
+
 
     #[ORM\Column(type: 'string', nullable: true)]
     private ?string $production_type = null;
@@ -58,16 +117,16 @@ class AnimalProduction
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $quantity = null;
+    private ?string $quantity = null;
 
     public function getQuantity(): ?float
     {
-        return $this->quantity;
+        return $this->quantity !== null ? (float) $this->quantity : null;
     }
 
-    public function setQuantity(?float $quantity): self
+    public function setQuantity(string|float|null $quantity): self
     {
-        $this->quantity = $quantity;
+        $this->quantity = (null === $quantity) ? null : (string) $quantity;
         return $this;
     }
 
@@ -85,17 +144,6 @@ class AnimalProduction
         return $this;
     }
 
-    public function getAnimalId(): ?int
-    {
-        return $this->animal_id;
-    }
-
-    public function setAnimalId(?int $animal_id): static
-    {
-        $this->animal_id = $animal_id;
-
-        return $this;
-    }
 
     public function getProductionType(): ?string
     {
@@ -109,12 +157,12 @@ class AnimalProduction
         return $this;
     }
 
-    public function getProductionDate(): ?\DateTime
+    public function getProductionDate(): ?\DateTimeInterface
     {
         return $this->production_date;
     }
 
-    public function setProductionDate(?\DateTime $production_date): static
+    public function setProductionDate(?\DateTimeInterface $production_date): static
     {
         $this->production_date = $production_date;
 

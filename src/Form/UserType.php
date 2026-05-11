@@ -29,34 +29,40 @@ class UserType extends AbstractType
                 'label' => 'Mot de passe',
                 'required' => $options['is_edit'] ? false : true,
                 'attr' => ['class' => 'form-control', 'placeholder' => 'Minimum 6 caractères']
-            ])
-            ->add('role', ChoiceType::class, [
-                'label' => 'Rôle',
-                'choices' => [
-                    'Administrateur' => 'ROLE_ADMIN',
-                    'Utilisateur' => 'ROLE_USER',
-                    'Agriculteur' => 'ROLE_FARMER'
-                ],
-                'attr' => ['class' => 'form-control']
-            ])
-            ->add('photo_professionelle', FileType::class, [
-                'label' => 'Photo Professionnelle',
-                'attr' => ['class' => 'form-control'],
-                'required' => false,
-                'mapped' => false,
-                'constraints' => [
-                    new \Symfony\Component\Validator\Constraints\File([
-                        'maxSize' => '1024k',
-                        'mimeTypes' => [
-                            'image/jpeg',
-                            'image/png',
-                            'image/gif',
-                        ],
-                        'mimeTypesMessage' => 'Veuillez uploader une image valide (JPEG, PNG, GIF)',
-                    ])
-                ]
-            ])
-        ;
+            ]);
+
+        $roleChoices = [
+            'Utilisateur' => 'ROLE_USER',
+            'Agriculteur' => 'ROLE_FARMER',
+            'Administrateur' => 'ROLE_ADMIN'
+        ];
+
+        $builder
+->add('role', ChoiceType::class, [
+            'label' => $options['is_front'] ? 'Rôle / Profil' : 'Rôle (Admin)',
+            'choices' => $roleChoices,
+            'attr' => ['class' => 'form-control']
+        ]);
+
+
+
+        $builder->add('photo_professionelle', FileType::class, [
+            'label' => 'Photo Professionnelle',
+            'attr' => ['class' => 'form-control'],
+            'required' => false,
+            'mapped' => false,
+            'constraints' => [
+                new \Symfony\Component\Validator\Constraints\File([
+                    'maxSize' => '1024k',
+                    'mimeTypes' => [
+                        'image/jpeg',
+                        'image/png',
+                        'image/gif',
+                    ],
+                    'mimeTypesMessage' => 'Veuillez uploader une image valide (JPEG, PNG, GIF)',
+                ])
+            ]
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -64,7 +70,9 @@ class UserType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'is_edit' => false,
+            'is_front' => false,
             'attr' => ['novalidate' => 'novalidate']
         ]);
     }
+
 }

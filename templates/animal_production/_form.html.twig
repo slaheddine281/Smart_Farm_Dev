@@ -1,0 +1,31 @@
+{{ form_start(form, {'attr': {'class': 'row g-3'}}) }}
+    <div class="col-md-6">
+        {{ form_label(form.animal, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+        {{ form_widget(form.animal) }}
+        {{ form_errors(form.animal) }}
+    </div>
+    <div class="col-md-6">
+        {{ form_label(form.production_type, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+        {{ form_widget(form.production_type) }}
+        {{ form_errors(form.production_type) }}
+    </div>
+    <div class="col-md-6">
+        {{ form_label(form.quantity, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+        <div class="input-group">
+            {{ form_widget(form.quantity) }}
+            <span class="input-group-text bg-light text-muted">unités</span>
+        </div>
+        {{ form_errors(form.quantity) }}
+    </div>
+    <div class="col-md-6">
+        {{ form_label(form.production_date, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+        {{ form_widget(form.production_date) }}
+        {{ form_errors(form.production_date) }}
+    </div>
+    <div class="col-12 mt-4 d-flex justify-content-end gap-2">
+        <a href="{{ path('app_animal_production_index') }}" class="btn btn-light rounded-pill px-4">Annuler</a>
+        <button class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="mdi mdi-check me-1"></i> {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+{{ form_end(form) }}

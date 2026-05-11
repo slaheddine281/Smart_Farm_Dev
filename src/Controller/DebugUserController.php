@@ -15,7 +15,7 @@ class DebugUserController extends AbstractController
     public function debugAuth(EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
     {
         $userRepository = $entityManager->getRepository(User::class);
-        $user = $userRepository->findOneBy(['email' => 'fawzi.teffahi@gmail.com']);
+        $user = $userRepository->findOneBy(['email.email' => 'fawzi.teffahi@gmail.com']);
         
         $debug = [];
         
@@ -25,7 +25,7 @@ class DebugUserController extends AbstractController
             $debug['username'] = $user->getUsername();
             $debug['role'] = $user->getRole();
             $debug['password_hash'] = $user->getPassword_hash();
-            $debug['password_length'] = strlen($user->getPassword_hash());
+            $debug['password_length'] = strlen((string)$user->getPassword_hash());
             
             // CORRECTION : Si le mot de passe est NULL, le créer
             if ($user->getPassword_hash() === null) {

@@ -1,0 +1,11 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Modifier — irrigation{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <h1 class="mb-4">Modifier le système</h1>
+    {% include 'irrigation/_form.html.twig' %}
+    <p class="mt-3"><a href="{{ path('app_irrigation_index') }}">Retour à la liste</a></p>
+</div>
+{% endblock %}

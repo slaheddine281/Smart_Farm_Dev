@@ -17,7 +17,7 @@ class UserChecker implements UserCheckerInterface
 
         if ($user->isBanned()) {
             // the message is passed to the client
-            throw new CustomUserMessageAccountStatusException('Votre compte a été banni. Veuillez contacter l\'administration.');
+            throw new CustomUserMessageAccountStatusException('votre compte est eté bané veuiller consulter l\'admin');
         }
     }
 

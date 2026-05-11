@@ -1,0 +1,97 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}IA - Segmentation Utilisateurs (K-Means){% endblock %}
+
+{% block body %}
+<div class="content-wrapper">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="home-tab">
+                <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active ps-0" id="home-tab" data-bs-toggle="tab" href="#overview" role="tab" aria-controls="overview" aria-selected="true">Intelligence Artificielle</a>
+                        </li>
+                    </ul>
+                    <div>
+                        <div class="btn-wrapper">
+                            <a href="#" class="btn btn-otline-dark align-items-center"><i class="icon-share"></i> Exporter</a>
+                            <a href="{{ path('app_admin_user_segmentation') }}" class="btn btn-primary text-white me-0"><i class="mdi mdi-refresh"></i> Re-calculer</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content tab-content-basic">
+                    <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview">
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h2><i class="mdi mdi-brain text-primary"></i> Segmentation Utilisateurs (Modèle K-Means)</h2>
+                                <p class="text-muted">Cet outil utilise l'algorithme d'apprentissage non supervisé K-Means pour regrouper automatiquement vos utilisateurs en 3 profils distincts, basés sur leur âge, leur nombre de connexions, et le nombre de systèmes d'irrigation qu'ils possèdent.</p>
+                            </div>
+                        </div>
+
+                        {% if error %}
+                            <div class="alert alert-danger">{{ error }}</div>
+                        {% endif %}
+
+                        {% if clusters is empty and not error %}
+                            <div class="alert alert-warning">Pas assez d'utilisateurs pour générer des clusters (minimum 3 requis).</div>
+                        {% else %}
+                            <div class="row">
+                                {% for id, cluster in clusters %}
+                                    <div class="col-md-4 grid-margin stretch-card">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h4 class="card-title text-primary">{{ cluster.name }}</h4>
+                                                <div class="media mb-3">
+                                                    <div class="media-body">
+                                                        <p class="card-text mb-0">Total : <strong>{{ cluster.stats.count }} utilisateurs</strong></p>
+                                                    </div>
+                                                </div>
+                                                
+                                                <h5 class="text-muted mb-2">Profil type du groupe :</h5>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="mdi mdi-calendar-blank text-success me-2"></i> Âge moyen : <strong>{{ cluster.stats.avg_age }} ans</strong></li>
+                                                    <li><i class="mdi mdi-login text-info me-2"></i> Connexions moyennes : <strong>{{ cluster.stats.avg_logins }}</strong></li>
+                                                    <li><i class="mdi mdi-water text-primary me-2"></i> Systèmes d'irrigation moyens : <strong>{{ cluster.stats.avg_irrigation }}</strong></li>
+                                                </ul>
+
+                                                <hr>
+                                                <h5 class="text-muted mt-3 mb-2">Utilisateurs dans ce groupe :</h5>
+                                                <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                                    <table class="table table-sm table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Nom</th>
+                                                                <th>Email</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for user in cluster.users %}
+                                                                <tr>
+                                                                    <td>{{ user.username|default('N/A') }}</td>
+                                                                    <td>{{ user.email }}</td>
+                                                                </tr>
+                                                            {% else %}
+                                                                <tr>
+                                                                    <td colspan="2">Aucun utilisateur</td>
+                                                                </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

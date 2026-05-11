@@ -30,7 +30,7 @@ class Commande
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $visiteur_nom = null;
+    private string $visiteur_nom;
 
     public function getVisiteur_nom(): ?string
     {
@@ -43,8 +43,34 @@ class Commande
         return $this;
     }
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $visiteur_email = null;
+
+    public function getVisiteur_email(): ?string
+    {
+        return $this->visiteur_email;
+    }
+
+    public function setVisiteur_email(?string $visiteur_email): self
+    {
+        $this->visiteur_email = $visiteur_email;
+        return $this;
+    }
+
+    public function getVisiteurEmail(): ?string
+    {
+        return $this->visiteur_email;
+    }
+
+    public function setVisiteurEmail(?string $visiteur_email): self
+    {
+        $this->visiteur_email = $visiteur_email;
+        return $this;
+    }
+
+
     #[ORM\Column(type: 'datetime', nullable: false)]
-    private ?\DateTimeInterface $date_commande = null;
+    private \DateTimeInterface $date_commande;
 
     public function getDate_commande(): ?\DateTimeInterface
     {
@@ -58,21 +84,21 @@ class Commande
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $total_prix = null;
+    private ?string $total_prix = null;
 
     public function getTotal_prix(): ?float
     {
-        return $this->total_prix;
+        return $this->total_prix !== null ? (float) $this->total_prix : null;
     }
 
     public function setTotal_prix(float $total_prix): self
     {
-        $this->total_prix = $total_prix;
+        $this->total_prix = (string) $total_prix;
         return $this;
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $statut = null;
+    private string $statut;
 
     public function getStatut(): ?string
     {
@@ -99,7 +125,7 @@ class Commande
         return $this;
     }
 
-    public function getVisiteurNom(): ?string
+    public function getVisiteurNom(): string
     {
         return $this->visiteur_nom;
     }
@@ -111,29 +137,31 @@ class Commande
         return $this;
     }
 
-    public function getDateCommande(): ?\DateTime
+    public function getDateCommande(): \DateTimeInterface
     {
         return $this->date_commande;
     }
 
-    public function setDateCommande(\DateTime $date_commande): static
+    public function setDateCommande(\DateTimeInterface $date_commande): static
     {
         $this->date_commande = $date_commande;
 
         return $this;
     }
 
-    public function getTotalPrix(): ?string
+
+    public function getTotalPrix(): ?float
     {
-        return $this->total_prix;
+        return $this->total_prix !== null ? (float) $this->total_prix : null;
     }
 
-    public function setTotalPrix(string $total_prix): static
+    public function setTotalPrix(float $total_prix): static
     {
-        $this->total_prix = $total_prix;
+        $this->total_prix = (string) $total_prix;
 
         return $this;
     }
+
 
     public function getStripeId(): ?string
     {

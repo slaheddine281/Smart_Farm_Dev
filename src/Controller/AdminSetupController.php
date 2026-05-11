@@ -17,7 +17,7 @@ class AdminSetupController extends AbstractController
         $userRepository = $entityManager->getRepository(User::class);
         
         // Check if admin user already exists
-        $existingAdmin = $userRepository->findOneBy(['email' => 'admin@smartfarm.com']);
+        $existingAdmin = $userRepository->findOneBy(['email.email' => 'admin@smartfarm.com']);
         
         if ($existingAdmin) {
             // Update existing admin user

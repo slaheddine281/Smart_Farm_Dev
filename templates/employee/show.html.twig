@@ -1,0 +1,109 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Fiche Employé : {{ employee.firstName }} {{ employee.lastName }} — Smart Farm{% endblock %}
+
+{% block body %}
+    <div class="sf-dash-hero mb-4" style="background: linear-gradient(135deg, #1a6b3a 0%, #102d4d 100%);">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="sf-stat-icon bg-white bg-opacity-20 text-white" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    {{ employee.firstName|first|upper }}{{ employee.lastName|first|upper }}
+                </div>
+                <div>
+                    <h2 class="mb-1 text-white">{{ employee.firstName }} {{ employee.lastName }}</h2>
+                    <p class="lead mb-0 text-white-50"><i class="mdi mdi-briefcase-outline me-1"></i>{{ employee.position|capitalize|default('Poste non défini') }} — Réf #{{ employee.id }}</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_employee_edit', {id: employee.id}) }}" class="btn btn-light btn-sm text-success fw-bold px-3">
+                        <i class="mdi mdi-pencil me-1"></i> Modifier
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_employee_index') }}" class="btn btn-outline-light btn-sm px-3">
+                    <i class="mdi mdi-arrow-left me-1"></i> Liste
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card card-rounded border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4"><i class="mdi mdi-information-outline text-success me-2"></i>Détails du Profil</h5>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase fw-bold d-block">Prénom</label>
+                        <span class="h6 mb-0">{{ employee.firstName }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase fw-bold d-block">Nom</label>
+                        <span class="h6 mb-0">{{ employee.lastName }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase fw-bold d-block">Téléphone</label>
+                        <span class="h6 mb-0"><i class="mdi mdi-phone me-1"></i>{{ employee.phone|default('—') }}</span>
+                    </div>
+                    <div class="mb-0">
+                        <label class="text-muted small text-uppercase fw-bold d-block">Poste</label>
+                        <span class="badge badge-opacity-success">{{ employee.position|capitalize|default('—') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card card-rounded border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title fw-bold mb-0"><i class="mdi mdi-calendar-check text-primary me-2"></i>Tâches Assignées</h5>
+                        <div class="badge badge-opacity-primary">{{ employee.employeeTasks|length }} tâche(s)</div>
+                    </div>
+
+                    {% if employee.employeeTasks is not empty %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr class="small text-muted text-uppercase">
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Note</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for t in employee.employeeTasks %}
+                                        <tr>
+                                            <td class="small">{{ t.taskDate ? t.taskDate|date('d/m/Y') : '—' }}</td>
+                                            <td class="small text-truncate" style="max-width: 250px;">{{ t.taskDescription }}</td>
+                                            <td>
+                                                {% if t.rating %}
+                                                    <span class="text-warning"><i class="mdi mdi-star"></i> {{ t.rating }}/5</span>
+                                                {% else %}
+                                                    <span class="text-muted small italic">Non notée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="{{ path('app_employee_task_show', {id: t.id}) }}" class="btn btn-sm btn-icon-text">
+                                                    <i class="mdi mdi-chevron-right text-primary"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="mdi mdi-calendar-blank mdi-48px text-muted opacity-25"></i>
+                            <p class="text-muted mt-2">Aucune tâche assignée pour le moment.</p>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('app_employee_task_new') }}" class="btn btn-sm btn-outline-primary mt-2">Assigner une tâche</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

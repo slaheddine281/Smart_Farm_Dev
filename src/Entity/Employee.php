@@ -5,8 +5,11 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Validator\Constraints as Assert;
 
 use App\Repository\EmployeeRepository;
+
+use App\Embeddable\Phone;
 
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
 #[ORM\Table(name: 'employees')]
@@ -29,48 +32,78 @@ class Employee
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
+    #[Assert\NotBlank(message: 'Le prénom ne peut pas être vide.')]
+    #[Assert\Length(min: 3, minMessage: 'Le prénom doit contenir au moins {{ limit }} caractères.')]
+    #[Assert\Regex(pattern: '/^[a-zA-ZÀ-ÿ\s\-]+$/', message: 'Le prénom ne doit contenir que des lettres.')]
     private ?string $first_name = null;
+
+    public function getFirstName(): ?string
+    {
+        return $this->first_name;
+    }
+
+    public function setFirstName(?string $first_name): self
+    {
+        $this->first_name = $first_name;
+        return $this;
+    }
 
     public function getFirst_name(): ?string
     {
         return $this->first_name;
     }
 
-    public function setFirst_name(string $first_name): self
+    public function setFirst_name(?string $first_name): self
     {
         $this->first_name = $first_name;
         return $this;
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
+    #[Assert\NotBlank(message: 'Le nom ne peut pas être vide.')]
+    #[Assert\Length(min: 3, minMessage: 'Le nom doit contenir au moins {{ limit }} caractères.')]
+    #[Assert\Regex(pattern: '/^[a-zA-ZÀ-ÿ\s\-]+$/', message: 'Le nom ne doit contenir que des lettres.')]
     private ?string $last_name = null;
+
+    public function getLastName(): ?string
+    {
+        return $this->last_name;
+    }
+
+    public function setLastName(?string $last_name): self
+    {
+        $this->last_name = $last_name;
+        return $this;
+    }
 
     public function getLast_name(): ?string
     {
         return $this->last_name;
     }
 
-    public function setLast_name(string $last_name): self
+    public function setLast_name(?string $last_name): self
     {
         $this->last_name = $last_name;
         return $this;
     }
 
-    #[ORM\Column(type: 'string', nullable: true)]
-    private ?string $phone = null;
+    #[ORM\Embedded(class: Phone::class, columnPrefix: false)]
+    private Phone $phone;
 
     public function getPhone(): ?string
     {
-        return $this->phone;
+        return $this->phone->getPhone();
     }
 
     public function setPhone(?string $phone): self
     {
-        $this->phone = $phone;
+        $this->phone = new Phone($phone);
         return $this;
     }
 
     #[ORM\Column(type: 'string', nullable: true)]
+    #[Assert\NotBlank(message: 'Le poste est obligatoire.')]
+    #[Assert\Choice(choices: ['agriculteur', 'veterinaire', 'expert comptable'], message: 'Veuillez choisir un poste valide.')]
     private ?string $position = null;
 
     public function getPosition(): ?string
@@ -84,12 +117,14 @@ class Employee
         return $this;
     }
 
-    #[ORM\OneToMany(targetEntity: EmployeeTask::class, mappedBy: 'employee')]
+    /** @var Collection<int, EmployeeTask> */
+    #[ORM\OneToMany(targetEntity: EmployeeTask::class, mappedBy: 'employee', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $employeeTasks;
 
     public function __construct()
     {
         $this->employeeTasks = new ArrayCollection();
+        $this->phone = new Phone();
     }
 
     /**
@@ -97,9 +132,6 @@ class Employee
      */
     public function getEmployeeTasks(): Collection
     {
-        if (!$this->employeeTasks instanceof Collection) {
-            $this->employeeTasks = new ArrayCollection();
-        }
         return $this->employeeTasks;
     }
 
@@ -117,28 +149,5 @@ class Employee
         return $this;
     }
 
-    public function getFirstName(): ?string
-    {
-        return $this->first_name;
-    }
-
-    public function setFirstName(string $first_name): static
-    {
-        $this->first_name = $first_name;
-
-        return $this;
-    }
-
-    public function getLastName(): ?string
-    {
-        return $this->last_name;
-    }
-
-    public function setLastName(string $last_name): static
-    {
-        $this->last_name = $last_name;
-
-        return $this;
-    }
 
 }

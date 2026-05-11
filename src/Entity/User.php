@@ -10,10 +10,11 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use App\Embeddable\Email;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
-#[UniqueEntity(fields: ['email'], message: 'Cet email est déjà utilisé.')]
+#[UniqueEntity(fields: ['email.email'], message: 'Cet email est déjà utilisé.')]
 #[UniqueEntity(fields: ['username'], message: 'Ce nom d\'utilisateur est déjà pris.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -24,6 +25,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: 'boolean')]
     private bool $isBanned = false;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $age = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $emotion = null;
+
 
     public function getId(): ?int
     {
@@ -52,19 +60,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    #[ORM\Column(type: 'string', nullable: true)]
-    #[Assert\NotBlank(message: 'L\'email est obligatoire.')]
-    #[Assert\Email(message: 'L\'email "{{ value }}" n\'est pas un email valide.')]
-    private ?string $email = null;
+    #[ORM\Embedded(class: Email::class, columnPrefix: false)]
+    private Email $email;
 
     public function getEmail(): ?string
     {
-        return $this->email;
+        return $this->email->getEmail();
     }
 
     public function setEmail(?string $email): self
     {
-        $this->email = $email;
+        $this->email = new Email($email);
         return $this;
     }
 
@@ -127,7 +133,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->verification_code = $verification_code;
         return $this;
     }
-    #[ORM\OneToMany(targetEntity: IrrigationSystem::class, mappedBy: 'user')]
+    /** @var Collection<int, IrrigationSystem> */
+    #[ORM\OneToMany(targetEntity: IrrigationSystem::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $irrigationSystems;
 
     /**
@@ -135,9 +142,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getIrrigationSystems(): Collection
     {
-        if (!$this->irrigationSystems instanceof Collection) {
-            $this->irrigationSystems = new ArrayCollection();
-        }
         return $this->irrigationSystems;
     }
 
@@ -155,13 +159,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    #[ORM\OneToMany(targetEntity: UserLog::class, mappedBy: 'user')]
+    /** @var Collection<int, UserLog> */
+    #[ORM\OneToMany(targetEntity: UserLog::class, mappedBy: 'user', cascade: ['persist'])]
     private Collection $userLogs;
 
     public function __construct()
     {
         $this->irrigationSystems = new ArrayCollection();
         $this->userLogs = new ArrayCollection();
+        $this->email = new Email();
     }
 
     /**
@@ -169,9 +175,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getUserLogs(): Collection
     {
-        if (!$this->userLogs instanceof Collection) {
-            $this->userLogs = new ArrayCollection();
-        }
         return $this->userLogs;
     }
 
@@ -293,4 +296,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->isBanned = $isBanned;
         return $this;
     }
+
+    public function getAge(): ?int
+    {
+        return $this->age;
+    }
+
+    public function setAge(?int $age): self
+    {
+        $this->age = $age;
+        return $this;
+    }
+
+    public function getEmotion(): ?string
+    {
+        return $this->emotion;
+    }
+
+    public function setEmotion(?string $emotion): self
+    {
+        $this->emotion = $emotion;
+        return $this;
+    }
 }
+

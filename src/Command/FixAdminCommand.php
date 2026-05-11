@@ -26,7 +26,7 @@ class FixAdminCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $userRepo = $this->entityManager->getRepository(User::class);
-        $admin = $userRepo->findOneBy(['email' => 'admin@smartfarm.com']);
+        $admin = $userRepo->findOneBy(['email.email' => 'admin@smartfarm.com']);
 
         if (!$admin) {
             $output->writeln('Admin user not found. Creating...');

@@ -8,7 +8,7 @@ security:
         app_user_provider:
             entity:
                 class: App\Entity\User
-                property: email
+                property: email.email
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -24,6 +24,9 @@ security:
                 username_parameter: email
                 password_parameter: password
                 enable_csrf: true
+            custom_authenticators:
+                - App\Security\GoogleAuthenticator
+
             logout:
                 path: app_logout
                 # where to redirect after logout
@@ -36,12 +39,19 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/login/biometric$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/user/analyze-face-snapshot$, roles: PUBLIC_ACCESS }
         - { path: ^/user/new$, roles: PUBLIC_ACCESS }
         - { path: ^/user/$, roles: ROLE_ADMIN }
+
         - { path: ^/user/\d+$, roles: ROLE_USER }
         - { path: ^/user/\d+/edit$, roles: ROLE_USER }
         - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/irrigation, roles: ROLE_USER }
+        - { path: ^/employee/task, roles: ROLE_USER }
+        - { path: ^/capteur-sol, roles: ROLE_USER }
+        - { path: ^/dash$, roles: ROLE_ADMIN }
         - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:

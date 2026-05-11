@@ -23,10 +23,12 @@
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-5">
                         {% if error %}
-                            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                            <div class="alert alert-danger mb-3">
+                                {{ error.messageKey|trans(error.messageData, 'security') }}
+                            </div>
                         {% endif %}
 
-                        <form method="post" action="{{ path('app_login') }}" novalidate>
+                        <form id="login-form" novalidate method="post">
                             {% if app.user %}
                                 <div class="mb-3">
                                     You are logged in as {{ app.user.username }}, <a href="{{ path('app_logout') }}">Logout</a>
@@ -45,7 +47,10 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="inputPassword" class="form-label">Mot de passe</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="inputPassword" class="form-label mb-0">Mot de passe</label>
+                                    <a href="{{ path('app_forgot_password') }}" class="small text-primary text-decoration-none fw-bold">Mot de passe oublié ?</a>
+                                </div>
                                 <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
                             </div>
 
@@ -62,12 +67,21 @@
 
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-                            <div class="d-grid">
-                                <button class="btn btn-primary btn-lg" type="submit">
-                                    Se connecter
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary btn-lg" type="button" id="main-login-btn">
+                                    <i class="mdi mdi-login me-2"></i>Continuer (Étape 1/2)
                                 </button>
+                                
+                                <div class="text-center my-3 text-muted">OU</div>
+
+                                <!-- Bouton Google Auth -->
+                                <a href="{{ path('connect_google_start') }}" class="btn btn-outline-dark btn-lg d-flex align-items-center justify-content-center gap-2">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google" width="20" height="20">
+                                    Se connecter avec Google
+                                </a>
                             </div>
                         </form>
+
 
                         <div class="text-center mt-4">
                             <p class="mb-0">Pas encore de compte ? <a href="{{ path('app_user_new') }}">S'inscrire ici</a></p>
@@ -77,4 +91,195 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Connexion Biométrique -->
+    <div class="modal fade" id="biometricModal" tabindex="-1" aria-labelledby="biometricModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title" id="biometricModalLabel"><i class="mdi mdi-face-recognition me-2"></i>Identification Biométrique</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center p-4">
+            <p class="text-muted small mb-4">Étape 2 : Veuillez prendre une photo pour valider votre identité avec l'IA Face++.</p>
+            
+            <div class="mb-3">
+
+                <div class="border rounded bg-light d-flex align-items-center justify-content-center" style="height: 240px; overflow: hidden; position: relative;" id="video-container">
+                    <video id="webcam-video" autoplay playsinline style="width: 100%; display: none;"></video>
+                    <img id="bio-preview" src="" style="width: 100%; display: none;" />
+                    <div id="video-placeholder" class="text-muted">
+                        <i class="mdi mdi-camera fs-1 d-block mb-2"></i>
+                        Webcam désactivée
+                    </div>
+                </div>
+                <!-- fall back file input -->
+                <input type="file" id="bio-file-input" accept="image/*" class="form-control mt-2" style="display: none;">
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="start-cam-btn"><i class="mdi mdi-webcam me-1"></i>Ouvrir Webcam</button>
+                <button type="button" class="btn btn-outline-primary btn-sm d-none" id="snap-btn"><i class="mdi mdi-camera-iris me-1"></i>Prendre Photo</button>
+                {# Le bouton d'upload a été retiré selon votre demande #}
+            </div>
+
+            <div id="bio-status" class="alert d-none small"></div>
+
+            <button type="button" class="btn btn-success w-100 btn-lg mt-3" id="bio-login-btn" disabled>
+                <i class="mdi mdi-login-variant me-2"></i>S'authentifier
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script Biométrique -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const video = document.getElementById('webcam-video');
+        const preview = document.getElementById('bio-preview');
+        const placeholder = document.getElementById('video-placeholder');
+        
+        const startCamBtn = document.getElementById('start-cam-btn');
+        const snapBtn = document.getElementById('snap-btn');
+        // upload-pic-btn retiré
+        const fileInput = document.getElementById('bio-file-input');
+        
+        const loginBtn = document.getElementById('bio-login-btn');
+        const statusDiv = document.getElementById('bio-status');
+
+        const mainLoginBtn = document.getElementById('main-login-btn');
+        const inputEmail = document.getElementById('inputEmail');
+        const inputPassword = document.getElementById('inputPassword');
+
+        const bioModal = new bootstrap.Modal(document.getElementById('biometricModal'));
+
+        let currentStream = null;
+        let selectedFile = null;
+
+        mainLoginBtn.addEventListener('click', function() {
+            if (!inputEmail.value || !inputPassword.value) {
+                alert('Veuillez remplir votre email et mot de passe.');
+                return;
+            }
+            bioModal.show();
+            // Start webcam automatically
+            setTimeout(() => {
+                if(!currentStream) startCamBtn.click();
+            }, 500);
+        });
+
+
+        // Listener d'upload retiré
+
+        startCamBtn.addEventListener('click', async () => {
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = currentStream;
+                video.style.display = 'block';
+                preview.style.display = 'none';
+                placeholder.style.display = 'none';
+                
+                startCamBtn.classList.add('d-none');
+                snapBtn.classList.remove('d-none');
+                loginBtn.disabled = true; // wait for snapshot
+                selectedFile = null;
+            } catch (err) {
+                showBioStatus('Erreur Webcam: ' + err.message, 'danger');
+            }
+        });
+
+        snapBtn.addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            canvas.toBlob((blob) => {
+                selectedFile = new File([blob], 'snapshot.jpg', { type: 'image/jpeg' });
+                preview.src = URL.createObjectURL(blob);
+                preview.style.display = 'block';
+                video.style.display = 'none';
+                
+                stopWebcam();
+                startCamBtn.classList.remove('d-none');
+                startCamBtn.innerHTML = '<i class="mdi mdi-webcam me-1"></i>Reprendre';
+                snapBtn.classList.add('d-none');
+                loginBtn.disabled = false;
+                
+                // Connexion automatique dès que la photo est prête
+                setTimeout(() => {
+                    loginBtn.click();
+                }, 300);
+            }, 'image/jpeg', 0.9);
+        });
+
+        function stopWebcam() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
+
+        function showBioStatus(msg, type) {
+            statusDiv.className = `alert alert-${type} mt-3 small mb-0`;
+            statusDiv.innerHTML = msg;
+            statusDiv.classList.remove('d-none');
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const email = inputEmail.value.trim();
+            const password = inputPassword.value;
+            if (!selectedFile) {
+                showBioStatus('Veuillez prendre une photo ou uploader une image.', 'warning');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="mdi mdi-loading mdi-spin me-2"></i>Vérification en cours...';
+            showBioStatus('Vérification du mot de passe et analyse faciale...', 'info');
+
+            const formData = new FormData();
+            formData.append('email', email);
+            formData.append('password', password);
+            formData.append('photo', selectedFile);
+
+            fetch('{{ path('app_login_biometric') }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(async response => {
+                const text = await response.text();
+                try {
+                    const data = JSON.parse(text);
+                    return { status: response.status, body: data };
+                } catch (e) {
+                    console.error('Invalid JSON response:', text);
+                    throw new Error('Le serveur a renvoyé une réponse invalide (HTML au lieu de JSON).');
+                }
+            })
+            .then(res => {
+                if (res.status === 200 && res.body.success) {
+                    showBioStatus('<i class="mdi mdi-check-decagram fs-5 me-1"></i>' + res.body.message, 'success');
+                    setTimeout(() => window.location.href = res.body.redirect, 1500);
+                } else {
+                    showBioStatus(res.body.error || 'Erreur inconnue', 'danger');
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="mdi mdi-login-variant me-2"></i>Réessayer';
+                }
+            })
+            .catch(err => {
+                showBioStatus(err.message || 'Erreur de communication avec le serveur.', 'danger');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="mdi mdi-login-variant me-2"></i>S\'authentifier';
+            });
+        });
+
+
+        // Nettoyer la webcam si la modale se ferme
+        const modalEl = document.getElementById('biometricModal');
+        modalEl.addEventListener('hidden.bs.modal', stopWebcam);
+    });
+    </script>
 {% endblock %}
+

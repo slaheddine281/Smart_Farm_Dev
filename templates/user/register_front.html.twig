@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}S'inscrire — Smart Farm{% endblock %}
+
+{% block body %}
+<!-- Hero Start -->
+<div class="container-fluid bg-primary py-5 bg-hero mb-5">
+    <div class="container py-5">
+        <div class="row justify-content-start">
+            <div class="col-lg-8 text-center text-lg-start">
+                <h1 class="display-1 text-white mb-md-4">Inscription</h1>
+                <p class="text-white small mb-0">Rejoignez la communauté Smart Farm pour bénéficier de nos services agricoles intelligents.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bg-white rounded shadow p-5 border-top border-4 border-primary">
+                    <div class="text-center mb-5">
+                        <i class="bi bi-person-plus display-4 text-primary"></i>
+                        <h2 class="mt-2">Créer un compte</h2>
+                        <p class="text-muted">Veuillez remplir les informations suivantes. Une authentification faciale sera effectuée sur votre photo.</p>
+                    </div>
+
+                    {{ include('user/_form.html.twig') }}
+
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Déjà inscrit ? <a href="{{ path('app_login') }}" class="text-primary fw-bold">Connectez-vous ici</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-hero {
+        background: linear-gradient(rgba(52, 71, 103, 0.7), rgba(52, 71, 103, 0.7)), url('/assets/farmfresh/img/carousel-1.jpg') center center no-repeat;
+        background-size: cover;
+    }
+    .sf-captcha-wrap {
+        margin: 20px 0;
+        display: flex;
+        justify-content: center;
+    }
+</style>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{% endblock %}

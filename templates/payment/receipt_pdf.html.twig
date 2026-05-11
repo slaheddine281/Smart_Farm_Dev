@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; line-height: 1.6; }
+        .header { text-align: center; margin-bottom: 50px; border-bottom: 2px solid #28a745; padding-bottom: 20px; }
+        .header h1 { color: #28a745; margin: 0; }
+        .details { margin-bottom: 30px; }
+        .details table { width: 100%; }
+        .details td { vertical-align: top; }
+        .label { color: #888; font-size: 12px; text-transform: uppercase; font-weight: bold; }
+        .value { font-size: 16px; font-weight: bold; }
+        .total-box { background: #f8f9fa; padding: 20px; text-align: right; border-radius: 10px; margin-top: 50px; }
+        .total-label { font-size: 18px; color: #555; }
+        .total-amount { font-size: 24px; color: #28a745; font-weight: bold; }
+        .footer { text-align: center; font-size: 10px; color: #aaa; margin-top: 100px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SMART FARM</h1>
+        <p>REÇU DE PAIEMENT NUMÉRIQUE</p>
+    </div>
+
+    <div class="details">
+        <table>
+            <tr>
+                <td width="50%">
+                    <div class="label">Client</div>
+                    <div class="value">{{ commande.visiteurNom }}</div>
+                    <div class="value" style="font-weight: normal;">{{ commande.visiteurEmail }}</div>
+                </td>
+                <td width="50%" style="text-align: right;">
+                    <div class="label">Date de Commande</div>
+                    <div class="value">{{ commande.dateCommande|date('d/m/Y H:i') }}</div>
+                    <div class="label" style="margin-top: 10px;">Référence</div>
+                    <div class="value">#{{ commande.id }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="details">
+        <div class="label">Désignation</div>
+        <div class="value" style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+            Achat de produits d'élevage - Commande validée sur Smart Farm
+        </div>
+    </div>
+
+    <div class="total-box">
+        <span class="total-label">MONTANT TOTAL PAYÉ</span><br>
+        <span class="total-amount">{{ commande.totalPrix|number_format(2, ',', ' ') }} €</span>
+    </div>
+
+    <div class="footer">
+        Ce document est un reçu officiel généré automatiquement. Merci pour votre achat.<br>
+        Smart Farm Inc. - Direction de la Production
+    </div>
+</body>
+</html>

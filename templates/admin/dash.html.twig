@@ -1,0 +1,270 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Tableau de bord — Smart Farm{% endblock %}
+
+{% block body %}
+            <div class="sf-dash-hero mb-4">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                <div>
+                  <h2 class="mb-2">Tableau de bord central</h2>
+                  <p class="lead mb-0">Gestion unifiée de la Smart Farm — Utilisateurs, Employés & Irrigation</p>
+                </div>
+                <a href="{{ path('app_home') }}" class="btn btn-light btn-sm shadow-sm">
+                  <i class="mdi mdi-web me-1"></i> Site public
+                </a>
+              </div>
+            </div>
+
+            {# --- Section: Statistiques Globales --- #}
+            <div class="row mb-2">
+              <div class="col-12">
+                <h5 class="text-muted text-uppercase small fw-bold mb-3">Vue d'ensemble du système</h5>
+              </div>
+              
+              {# Utilisateurs #}
+              <div class="col-6 col-md-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-primary bg-opacity-10 text-primary">
+                      <i class="mdi mdi-account-group"></i>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-0">Utilisateurs</p>
+                      <h3 class="mb-0 fw-bold">{{ user_stats.total }}</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {# Employés #}
+              <div class="col-6 col-md-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-info bg-opacity-10 text-info">
+                      <i class="mdi mdi-account-tie"></i>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-0">Employés</p>
+                      <h3 class="mb-0 fw-bold">{{ employee_stats.total }}</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {# Irrigation #}
+              <div class="col-6 col-md-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-success bg-opacity-10 text-success">
+                      <i class="mdi mdi-water-pump"></i>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-0">Zones Irrigation</p>
+                      <h3 class="mb-0 fw-bold">{{ irrigation_stats.total }}</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {# Capteurs #}
+              <div class="col-6 col-md-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-warning bg-opacity-10 text-warning">
+                      <i class="mdi mdi-leaf"></i>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-0">Capteurs Sol</p>
+                      <h3 class="mb-0 fw-bold">{{ soil_stats.total }}</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {# Animaux (Nouveau) #}
+              <div class="col-6 col-md-3 mb-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 sf-stat-card border-start border-danger border-4">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="sf-stat-icon bg-danger bg-opacity-10 text-danger">
+                      <i class="mdi mdi-cow"></i>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-0">Animaux</p>
+                      <h3 class="mb-0 fw-bold">{{ animal_stats.total }}</h3>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {# --- Section: Graphiques --- #}
+            <div class="row mb-4 g-4">
+                <div class="col-lg-4">
+                    <div class="card card-rounded border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h6 class="card-title fw-bold mb-4"><i class="mdi mdi-chart-pie text-primary me-2"></i>Rôles Utilisateurs</h6>
+                            <div style="height: 200px;">
+                                <canvas id="userRolesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card card-rounded border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h6 class="card-title fw-bold mb-4"><i class="mdi mdi-chart-bar text-info me-2"></i>Postes Employés</h6>
+                            <div style="height: 200px;">
+                                <canvas id="employeePositionsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card card-rounded border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h6 class="card-title fw-bold mb-4"><i class="mdi mdi-paw text-danger me-2"></i>Types d'Animaux</h6>
+                            <div style="height: 200px;">
+                                <canvas id="animalTypesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const colors = ['#4b6cb7', '#182848', '#f39c12', '#e74a3b', '#2ecc71', '#9b59b6'];
+
+                // Chart Utilisateurs
+                const userCtx = document.getElementById('userRolesChart').getContext('2d');
+                new Chart(userCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys({{ user_stats.roles|json_encode|raw }}),
+                        datasets: [{
+                            data: Object.values({{ user_stats.roles|json_encode|raw }}),
+                            backgroundColor: colors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
+                });
+
+                // Chart Employés
+                const empCtx = document.getElementById('employeePositionsChart').getContext('2d');
+                new Chart(empCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys({{ employee_stats.by_position|json_encode|raw }}),
+                        datasets: [{
+                            label: 'Nombre',
+                            data: Object.values({{ employee_stats.by_position|json_encode|raw }}),
+                            backgroundColor: '#00d2ff',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: { 
+                        maintainAspectRatio: false, 
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // Chart Animaux (Nouveau)
+                const animalCtx = document.getElementById('animalTypesChart').getContext('2d');
+                const animalData = {{ animal_stats.by_type|json_encode|raw }};
+                new Chart(animalCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: animalData.map(d => d.type),
+                        datasets: [{
+                            data: animalData.map(d => d.count),
+                            backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
+                });
+            });
+            </script>
+
+
+            {# --- Section: Modules de Gestion --- #}
+            <div class="row g-4 mt-2">
+              <div class="col-12">
+                <h5 class="text-muted text-uppercase small fw-bold mb-1">Modules de Gestion</h5>
+              </div>
+
+              {# Gestion Utilisateurs #}
+              <div class="col-md-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 mb-4">
+                  <div class="card-body p-4 d-flex flex-column text-center">
+                    <div class="mb-3 mx-auto sf-stat-icon bg-primary bg-opacity-10 text-primary" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                      <i class="mdi mdi-account-cog"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Utilisateurs</h6>
+                    <p class="text-muted smallest flex-grow-1">Comptes & Rôles</p>
+                    <a href="{{ path('app_user_index') }}" class="btn btn-primary btn-sm w-100 mt-2">Gérer</a>
+                  </div>
+                </div>
+              </div>
+
+              {# Gestion Employés #}
+              <div class="col-md-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 mb-4">
+                  <div class="card-body p-4 d-flex flex-column text-center">
+                    <div class="mb-3 mx-auto sf-stat-icon bg-info bg-opacity-10 text-info" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                      <i class="mdi mdi-account-tie"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Employés</h6>
+                    <p class="text-muted smallest flex-grow-1">Personnel & Tâches</p>
+                    <a href="{{ path('app_employee_index') }}" class="btn btn-info btn-sm w-100 text-white mt-2">Gérer</a>
+                  </div>
+                </div>
+              </div>
+
+              {# Gestion Production (Nouveau) #}
+              <div class="col-md-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 mb-4 border-top border-warning border-4">
+                  <div class="card-body p-4 d-flex flex-column text-center">
+                    <div class="mb-3 mx-auto sf-stat-icon bg-warning bg-opacity-10 text-warning" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                      <i class="mdi mdi-factory"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Production</h6>
+                    <p class="text-muted smallest flex-grow-1">Suivi des récoltes</p>
+                    <a href="{{ path('app_animal_production_index') }}" class="btn btn-warning btn-sm w-100 text-dark mt-2">Suivre</a>
+                  </div>
+                </div>
+              </div>
+
+              {# Gestion Irrigation #}
+              <div class="col-md-3">
+                <div class="card card-rounded border-0 shadow-sm h-100 mb-4 border-top border-success border-4">
+                  <div class="card-body p-4 d-flex flex-column text-center">
+                    <div class="mb-3 mx-auto sf-stat-icon bg-success bg-opacity-10 text-success" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                      <i class="mdi mdi-sprinkler-variant"></i>
+                    </div>
+                    <h6 class="fw-bold mb-2">Irrigation</h6>
+                    <p class="text-muted smallest flex-grow-1">Eau & Capteurs</p>
+                    <a href="{{ path('app_admin_irrigation_index') }}" class="btn btn-success btn-sm w-100 mt-2">Piloter</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {# Section secondaire pour les capteurs #}
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-rounded border-0 shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0"><i class="mdi mdi-leaf text-success me-2"></i>Capteurs de sol intelligents</h6>
+                                <p class="text-muted small mb-0">Total: {{ soil_stats.total }} | Liés: {{ soil_stats.linked }} | Orphelins: {{ soil_stats.orphan }}</p>
+                            </div>
+                            <a href="{{ path('app_admin_soil_sensor_index') }}" class="btn btn-link btn-sm">Voir tout <i class="mdi mdi-chevron-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Statistiques de Performance - Smart Farm{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Analytique & Performances</h2>
+            <p class="text-muted mb-0">Suivez l'activité de votre ferme en temps réel.</p>
+        </div>
+        <a href="{{ path('app_admin_statistics_pdf') }}" class="btn btn-outline-danger shadow-sm rounded-pill px-4">
+            <i class="fas fa-file-pdf me-2"></i> Exporter en PDF
+        </a>
+    </div>
+
+    <!-- Stats Rapides -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Animaux</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.total_animals }}</h2>
+                        </div>
+                        <i class="fas fa-cow fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Heures Travail</h6>
+                            <h2 class="fw-bold mb-0">{{ stats|reduce((carry, s) => carry + s.total_hours, 0)|number_format(1) }} h</h2>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Productions</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.production_stats|length }} Types</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-danger text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Alertes Santé</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.sick_animals }}</h2>
+                        </div>
+                        <i class="fas fa-heartbeat fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Employés -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-tasks text-primary me-2"></i>Charge de travail (14 derniers jours)</h5>
+                    <div style="height: 400px;">
+                        <canvas id="workloadBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold mb-4 text-start"><i class="fas fa-user-friends text-secondary me-2"></i>Répartition du temps</h5>
+                    <div style="height: 300px; margin-bottom: 20px;">
+                        <canvas id="employeePieChart"></canvas>
+                    </div>
+                    <div class="bg-light p-3 rounded-4">
+                        <p class="text-muted small mb-1">Besoin d'analyses sur le bétail ?</p>
+                        <a href="{{ path('app_admin_production_stats') }}" class="btn btn-primary btn-sm rounded-pill px-4">
+                            Aller au Dashboard Production
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau de Détails -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Performance Individuelle des Employés</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employé</th>
+                            <th>Poste</th>
+                            <th class="text-center">Tâches</th>
+                            <th class="text-center">Total Heures</th>
+                            <th class="text-center">Efficacité (h/tâche)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in stats %}
+                            <tr>
+                                <td class="fw-bold">{{ s.first_name }} {{ s.last_name }}</td>
+                                <td><span class="badge bg-light text-dark">{{ s.position|capitalize }}</span></td>
+                                <td class="text-center">{{ s.task_count }}</td>
+                                <td class="text-center">{{ s.total_hours|number_format(1) }} h</td>
+                                <td class="text-center">
+                                    <div class="progress" style="height: 6px; width: 100px; margin: 0 auto;">
+                                        {% set percent = (s.avg_hours_per_task / 8) * 100 %}
+                                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ percent > 100 ? 100 : percent }}%"></div>
+                                    </div>
+                                    <small class="text-muted mt-1 d-block">{{ s.avg_hours_per_task|number_format(1) }} h</small>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796', '#5a5c69', '#f4a261', '#2a9d8f', '#264653'];
+
+        // 1. Workload Chart
+        new Chart(document.getElementById('workloadBarChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ chartLabels|json_encode|raw }},
+                datasets: [{
+                    label: 'Heures',
+                    data: {{ chartValues|json_encode|raw }},
+                    backgroundColor: '#4e73df',
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        // 2. Employee Distribution
+        new Chart(document.getElementById('employeePieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ stats|map(s => s.first_name ~ ' ' ~ s.last_name)|json_encode|raw }},
+                datasets: [{
+                    data: {{ stats|map(s => s.total_hours)|json_encode|raw }},
+                    backgroundColor: colors,
+                    cutout: '70%'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+{% endblock %}

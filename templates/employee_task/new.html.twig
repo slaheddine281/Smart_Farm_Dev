@@ -1,0 +1,40 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Nouvelle tâche — Smart Farm{% endblock %}
+
+{% block body %}
+    <div class="sf-dash-hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <h2 class="mb-1 text-white"><i class="mdi mdi-calendar-plus me-2"></i>Affectation de Tâche</h2>
+                <p class="lead mb-0 text-white-50">Planifier et assigner une nouvelle mission à un membre de l'équipe</p>
+            </div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 bg-transparent p-0">
+                    <li class="breadcrumb-item"><a href="{{ path('app_dash') }}" class="text-white-50">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_employee_task_index') }}" class="text-white-50">Tâches</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">Nouvelle</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card card-rounded border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h5 class="card-title fw-bold mb-4">Détails de la mission</h5>
+                    
+                    {{ include('employee_task/_form.html.twig') }}
+                    
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-start">
+                        <a href="{{ path('app_employee_task_index') }}" class="btn btn-link text-muted px-0">
+                            <i class="mdi mdi-arrow-left me-1"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Dashboard de Production - Smart Farm{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Tableau de Bord de Production</h2>
+            <p class="text-muted mb-0">Suivez le rendement de votre bétail et les tendances de production.</p>
+        </div>
+        <a href="{{ path('app_admin_statistics_pdf') }}" class="btn btn-outline-success shadow-sm rounded-pill px-4">
+            <i class="fas fa-file-pdf me-2"></i> Exporter Rapport Production
+        </a>
+    </div>
+
+    <!-- Stats Rapides Production -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Total Animaux</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.total_animals }}</h2>
+                        </div>
+                        <i class="fas fa-cow fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Types de Production</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.production_stats|length }}</h2>
+                        </div>
+                        <i class="fas fa-egg fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-danger text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50 text-uppercase small">Alertes Santé</h6>
+                            <h2 class="fw-bold mb-0">{{ animalStats.sick_animals }}</h2>
+                        </div>
+                        <i class="fas fa-heartbeat fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques de Production -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-chart-line text-success me-2"></i>Évolution de la Production (30j)</h5>
+                    <div style="height: 350px;">
+                        <canvas id="productionHistoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-chart-pie text-warning me-2"></i>Mix de Production</h5>
+                    <div style="height: 350px;">
+                        <canvas id="productionMixChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau de répartition par type d'animal -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Cheptel par Catégorie</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Type d'Animal</th>
+                            <th class="text-center">Nombre de Têtes</th>
+                            <th>Progression</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for type in animalStats.animals_by_type %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ type.type }}</td>
+                                <td class="text-center">{{ type.count }}</td>
+                                <td>
+                                    <div class="progress" style="height: 8px; width: 200px;">
+                                        {% set percent = (type.count / animalStats.total_animals) * 100 %}
+                                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ percent }}%"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 1. Production History Chart
+        new Chart(document.getElementById('productionHistoryChart'), {
+            type: 'line',
+            data: {
+                labels: {{ animalStats.history_labels|json_encode|raw }},
+                datasets: [{
+                    label: 'Quantité Totale',
+                    data: {{ animalStats.history_values|json_encode|raw }},
+                    borderColor: '#1cc88a',
+                    backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#1cc88a'
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [2, 2] } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Production Mix Chart
+        new Chart(document.getElementById('productionMixChart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ animalStats.production_labels|json_encode|raw }},
+                datasets: [{
+                    data: {{ animalStats.production_values|json_encode|raw }},
+                    backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                    hoverOffset: 15
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '70%'
+            }
+        });
+    </script>
+{% endblock %}

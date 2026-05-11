@@ -1,0 +1,22 @@
+{% extends 'emails/base_email.html.twig' %}
+
+{% block content %}
+    <div style="padding: 20px; text-align: center;">
+        <h1 style="color: #2e7d32; font-size: 28px; margin-bottom: 20px;">Bienvenue dans l'aventure Smart Farm ! 🌿</h1>
+        
+        <div style="background-color: #f1f8e9; border-radius: 15px; padding: 30px; margin-bottom: 25px; border: 1px solid #c5e1a5;">
+            <p style="font-size: 18px; color: #333;">Bonjour <strong>{{ user.username }}</strong>,</p>
+            <p style="line-height: 1.6; color: #555;">Nous sommes ravis de vous accueillir au sein de notre communauté d'agriculture intelligente. Votre compte a été créé avec succès.</p>
+            
+            <p style="line-height: 1.6; color: #555;">Smart Farm vous permet de gérer vos cultures, surveiller vos capteurs et optimiser vos irrigations en un clic.</p>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a href="{{ url('app_login') }}" style="background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); color: white; padding: 15px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3); display: inline-block;">
+                Accéder à mon tableau de bord
+            </a>
+        </div>
+
+        <p style="margin-top: 40px; font-size: 14px; color: #888;">Si vous n'êtes pas à l'origine de cette inscription, veuillez ignorer cet email.</p>
+    </div>
+{% endblock %}

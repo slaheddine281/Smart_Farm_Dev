@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 use App\Repository\SoilSensorRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SoilSensorRepository::class)]
 #[ORM\Table(name: 'soil_sensor')]
@@ -30,9 +31,11 @@ class SoilSensor
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $location = null;
+    #[Assert\NotBlank(message: 'L’emplacement du capteur est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'L’emplacement ne peut pas dépasser {{ limit }} caractères.')]
+    private string $location;
 
-    public function getLocation(): ?string
+    public function getLocation(): string
     {
         return $this->location;
     }
@@ -44,34 +47,37 @@ class SoilSensor
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $humidity_level = null;
+    #[Assert\NotNull(message: 'L’humidité du sol est obligatoire.')]
+    private ?string $humidity_level = null;
 
-    public function getHumidity_level(): ?float
+    public function getHumidity_level(): ?string
     {
         return $this->humidity_level;
     }
 
-    public function setHumidity_level(?float $humidity_level): self
+    public function setHumidity_level(string|float|null $humidity_level): self
     {
-        $this->humidity_level = $humidity_level;
+        $this->humidity_level = (null === $humidity_level) ? null : (string) $humidity_level;
         return $this;
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $temperature = null;
+    #[Assert\NotNull(message: 'La température est obligatoire.')]
+    private ?string $temperature = null;
 
-    public function getTemperature(): ?float
+    public function getTemperature(): ?string
     {
         return $this->temperature;
     }
 
-    public function setTemperature(?float $temperature): self
+    public function setTemperature(string|float|null $temperature): self
     {
-        $this->temperature = $temperature;
+        $this->temperature = (null === $temperature) ? null : (string) $temperature;
         return $this;
     }
 
     #[ORM\Column(type: 'datetime', nullable: true)]
+    #[Assert\NotNull(message: 'La date de dernière mesure est obligatoire.')]
     private ?\DateTimeInterface $last_measurement_date = null;
 
     public function getLast_measurement_date(): ?\DateTimeInterface
@@ -79,14 +85,15 @@ class SoilSensor
         return $this->last_measurement_date;
     }
 
-    public function setLast_measurement_date(?\DateTimeInterface $last_measurement_date): self
+    protected function setLast_measurement_date(?\DateTimeInterface $last_measurement_date): self
     {
         $this->last_measurement_date = $last_measurement_date;
         return $this;
     }
 
     #[ORM\ManyToOne(targetEntity: IrrigationSystem::class, inversedBy: 'soilSensors')]
-    #[ORM\JoinColumn(name: 'irrigation_system_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'irrigation_system_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: false)]
+    #[Assert\NotNull(message: 'Veuillez choisir un système d’irrigation.')]
     private ?IrrigationSystem $irrigationSystem = null;
 
     public function getIrrigationSystem(): ?IrrigationSystem
@@ -100,24 +107,28 @@ class SoilSensor
         return $this;
     }
 
-    public function getHumidityLevel(): ?string
+    public function getHumidityLevel(): ?float
     {
-        return $this->humidity_level;
+        return $this->humidity_level !== null ? (float) $this->humidity_level : null;
     }
 
-    public function setHumidityLevel(?string $humidity_level): static
+    public function setHumidityLevel(string|float|null $humidity_level): static
     {
-        $this->humidity_level = $humidity_level;
+        if (null === $humidity_level || (is_string($humidity_level) && trim($humidity_level) === '')) {
+            $this->humidity_level = null;
+        } else {
+            $this->humidity_level = (string) $humidity_level;
+        }
 
         return $this;
     }
 
-    public function getLastMeasurementDate(): ?\DateTime
+    public function getLastMeasurementDate(): ?\DateTimeInterface
     {
         return $this->last_measurement_date;
     }
 
-    public function setLastMeasurementDate(?\DateTime $last_measurement_date): static
+    public function setLastMeasurementDate(?\DateTimeInterface $last_measurement_date): static
     {
         $this->last_measurement_date = $last_measurement_date;
 

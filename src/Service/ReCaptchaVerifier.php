@@ -2,12 +2,13 @@
 
 namespace App\Service;
 
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class ReCaptchaVerifier
 {
-    private $httpClient;
-    private $secretKey;
+    private HttpClientInterface $httpClient;
+    private string $secretKey;
 
     public function __construct(HttpClientInterface $httpClient, string $secretKey)
     {

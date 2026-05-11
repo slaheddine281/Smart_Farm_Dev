@@ -8,6 +8,9 @@ use Doctrine\Common\Collections\Collection;
 
 use App\Repository\SupplierRepository;
 
+use App\Embeddable\Phone;
+use App\Embeddable\Email;
+
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
 #[ORM\Table(name: 'suppliers')]
 class Supplier
@@ -42,40 +45,43 @@ class Supplier
         return $this;
     }
 
-    #[ORM\Column(type: 'string', nullable: true)]
-    private ?string $phone = null;
+    #[ORM\Embedded(class: Phone::class, columnPrefix: false)]
+    private Phone $phone;
 
     public function getPhone(): ?string
     {
-        return $this->phone;
+        return $this->phone->getPhone();
     }
 
     public function setPhone(?string $phone): self
     {
-        $this->phone = $phone;
+        $this->phone = new Phone($phone);
         return $this;
     }
 
-    #[ORM\Column(type: 'string', nullable: true)]
-    private ?string $email = null;
+    #[ORM\Embedded(class: Email::class, columnPrefix: false)]
+    private Email $email;
 
     public function getEmail(): ?string
     {
-        return $this->email;
+        return $this->email->getEmail();
     }
 
     public function setEmail(?string $email): self
     {
-        $this->email = $email;
+        $this->email = new Email($email);
         return $this;
     }
 
-    #[ORM\OneToMany(targetEntity: SupplierOrder::class, mappedBy: 'supplier')]
+    /** @var Collection<int, SupplierOrder> */
+    #[ORM\OneToMany(targetEntity: SupplierOrder::class, mappedBy: 'supplier', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $supplierOrders;
 
     public function __construct()
     {
         $this->supplierOrders = new ArrayCollection();
+        $this->phone = new Phone();
+        $this->email = new Email();
     }
 
     /**
@@ -83,9 +89,6 @@ class Supplier
      */
     public function getSupplierOrders(): Collection
     {
-        if (!$this->supplierOrders instanceof Collection) {
-            $this->supplierOrders = new ArrayCollection();
-        }
         return $this->supplierOrders;
     }
 

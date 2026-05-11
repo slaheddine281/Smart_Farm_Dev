@@ -30,7 +30,7 @@ class SupplierOrder
     }
 
     #[ORM\ManyToOne(targetEntity: Supplier::class, inversedBy: 'supplierOrders')]
-    #[ORM\JoinColumn(name: 'supplier_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'supplier_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: false)]
     private ?Supplier $supplier = null;
 
     public function getSupplier(): ?Supplier
@@ -59,16 +59,16 @@ class SupplierOrder
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $quantity = null;
+    private ?string $quantity = null;
 
     public function getQuantity(): ?float
     {
-        return $this->quantity;
+        return $this->quantity !== null ? (float) $this->quantity : null;
     }
 
     public function setQuantity(?float $quantity): self
     {
-        $this->quantity = $quantity;
+        $this->quantity = $quantity !== null ? (string) $quantity : null;
         return $this;
     }
 
@@ -98,12 +98,12 @@ class SupplierOrder
         return $this;
     }
 
-    public function getOrderDate(): ?\DateTime
+    public function getOrderDate(): ?\DateTimeInterface
     {
         return $this->order_date;
     }
 
-    public function setOrderDate(?\DateTime $order_date): static
+    public function setOrderDate(?\DateTimeInterface $order_date): static
     {
         $this->order_date = $order_date;
 

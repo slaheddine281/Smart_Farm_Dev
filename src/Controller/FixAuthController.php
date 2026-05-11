@@ -15,7 +15,7 @@ class FixAuthController extends AbstractController
     public function fixAuth(EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher): Response
     {
         $userRepository = $entityManager->getRepository(User::class);
-        $user = $userRepository->findOneBy(['email' => 'fawzi.teffahi@gmail.com']);
+        $user = $userRepository->findOneBy(['email.email' => 'fawzi.teffahi@gmail.com']);
         
         $output = [];
         

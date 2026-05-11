@@ -1,29 +1,23 @@
-{% extends 'base.html.twig' %}
+{% extends 'baseback.html.twig' %}
 
-{% block title %}Nouvel Utilisateur - Smart Farm{% endblock %}
+{% block title %}Nouvel Utilisateur — Admin{% endblock %}
 
 {% block body %}
-    <div class="container-fluid bg-primary py-5 bg-hero mb-5">
-        <div class="container py-5">
-            <div class="row justify-content-start">
-                <div class="col-lg-8 text-center text-lg-start">
-                    <h1 class="display-1 text-white mb-md-4">Inscription Utilisateur</h1>
-                    <p class="fs-4 text-white mb-4">Créer un nouveau compte pour accéder aux services Smart Farm.</p>
-                </div>
+            <nav class="mb-3" aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 bg-transparent px-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_dash') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">Utilisateurs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Nouveau</li>
+              </ol>
+            </nav>
+            <div class="row">
+              <div class="col-lg-10 col-xl-8">
+                <h2 class="mb-1"><i class="mdi mdi-account-plus text-primary me-2"></i>Inscrire un Utilisateur</h2>
+                <p class="text-muted mb-4">Créez un nouveau compte avec droits d'accès.</p>
+                
+                {{ include('user/_form.html.twig') }}
+                
+                <a href="{{ path('app_user_index') }}" class="btn btn-link text-muted px-0 mt-3"><i class="mdi mdi-arrow-left me-1"></i>Retour à la liste</a>
+              </div>
             </div>
-        </div>
-    </div>
-
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-7">
-                <div class="bg-primary rounded p-5 shadow-lg">
-                    <h2 class="text-white text-center mb-4">Formulaire d'Inscription</h2>
-                    <div class="bg-white rounded p-4">
-                        {{ include('user/_form.html.twig') }}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}

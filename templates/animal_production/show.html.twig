@@ -1,0 +1,73 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Détails de Production{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col-sm-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_animal_production_index') }}">Productions</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Détails</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="fw-bold text-dark mb-0"><i class="mdi mdi-information text-primary me-2"></i>Détails de la Saisie</h2>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_animal_production_edit', {'id': animal_production.id}) }}" class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm">
+                        <i class="mdi mdi-pencil me-1"></i> Modifier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th class="text-muted fw-medium py-3" style="width: 200px;">ID</th>
+                                <td class="py-3 fw-bold text-dark">#{{ animal_production.id }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted fw-medium py-3">Date de Production</th>
+                                <td class="py-3 text-dark">{{ animal_production.productionDate ? animal_production.productionDate|date('d/m/Y') : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted fw-medium py-3">Animal Concerné</th>
+                                <td class="py-3">
+                                    {% if animal_production.animal %}
+                                        <div class="p-3 bg-light rounded-3">
+                                            <h6 class="mb-1 fw-bold">{{ animal_production.animal.type }}</h6>
+                                            <p class="mb-0 text-muted small">{{ animal_production.animal.breed }} (#{{ animal_production.animal.id }})</p>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">Inconnu</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted fw-medium py-3">Type de Production</th>
+                                <td class="py-3">
+                                    <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-medium">
+                                        {{ animal_production.productionType }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted fw-medium py-3">Quantité Saisie</th>
+                                <td class="py-3">
+                                    <span class="fs-4 fw-bold text-dark">{{ animal_production.quantity }}</span>
+                                    <span class="text-muted ms-1">unités</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

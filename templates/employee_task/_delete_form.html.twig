@@ -1,0 +1,7 @@
+<form method="post" action="{{ path('app_employee_task_delete', {id: employee_task.id}) }}"
+      onsubmit="return confirm('Supprimer cette tâche ?');">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ employee_task.id) }}">
+  <button type="submit" class="btn btn-outline-danger rounded-pill btn-sm">
+    <i class="fas fa-trash-alt me-1"></i>Supprimer
+  </button>
+</form>

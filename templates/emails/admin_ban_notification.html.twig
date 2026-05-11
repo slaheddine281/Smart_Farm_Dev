@@ -1,0 +1,23 @@
+{% extends 'emails/base_email.html.twig' %}
+
+{% block content %}
+    <h1>Notification d'Administration</h1>
+    <p>Une action de modération a été effectuée sur la plateforme.</p>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;"><strong>Utilisateur banni :</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;">{{ bannedUser.username }} ({{ bannedUser.email }})</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;"><strong>Action effectuée par :</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;">{{ admin.username }} ({{ admin.email }})</td>
+        </tr>
+        <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;"><strong>Date :</strong></td>
+            <td style="padding: 10px; border-bottom: 1px solid #eee;">{{ "now"|date("d/m/Y H:i") }}</td>
+        </tr>
+    </table>
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('app_user_index') }}" class="btn">Gérer les utilisateurs</a>
+    </div>
+{% endblock %}

@@ -85,12 +85,12 @@ class Animal
         return $this;
     }
 
-    public function getBirthDate(): ?\DateTime
+    public function getBirthDate(): ?\DateTimeInterface
     {
         return $this->birth_date;
     }
 
-    public function setBirthDate(?\DateTime $birth_date): static
+    public function setBirthDate(?\DateTimeInterface $birth_date): static
     {
         $this->birth_date = $birth_date;
 
@@ -109,4 +109,73 @@ class Animal
         return $this;
     }
 
+    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    private ?string $gender = null;
+
+    public function getGender(): ?string
+    {
+        return $this->gender;
+    }
+
+    public function setGender(?string $gender): self
+    {
+        $this->gender = $gender;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $status = 'Actif';
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): self
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $rfid_tag = null;
+
+    public function getRfidTag(): ?string
+    {
+        return $this->rfid_tag;
+    }
+
+    public function setRfidTag(?string $rfid_tag): self
+    {
+        $this->rfid_tag = $rfid_tag;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $father_id = null;
+
+    public function getFatherId(): ?int
+    {
+        return $this->father_id;
+    }
+
+    public function setFatherId(?int $father_id): self
+    {
+        $this->father_id = $father_id;
+        return $this;
+    }
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $mother_id = null;
+
+    public function getMotherId(): ?int
+    {
+        return $this->mother_id;
+    }
+
+    public function setMotherId(?int $mother_id): self
+    {
+        $this->mother_id = $mother_id;
+        return $this;
+    }
 }

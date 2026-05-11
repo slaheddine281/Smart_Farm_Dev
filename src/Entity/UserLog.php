@@ -3,9 +3,6 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-
 use App\Repository\UserLogRepository;
 
 #[ORM\Entity(repositoryClass: UserLogRepository::class)]
@@ -29,15 +26,15 @@ class UserLog
     }
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'userLogs')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id')]
-    private ?User $user = null;
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
+    private User $user;
 
-    public function getUser(): ?User
+    public function getUser(): User
     {
         return $this->user;
     }
 
-    public function setUser(?User $user): self
+    public function setUser(User $user): self
     {
         $this->user = $user;
         return $this;
@@ -60,27 +57,20 @@ class UserLog
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $log_date = null;
 
-    public function getLog_date(): ?\DateTimeInterface
+    public function __construct()
+    {
+        $this->log_date = new \DateTime();
+    }
+
+    public function getLogDate(): ?\DateTimeInterface
     {
         return $this->log_date;
     }
 
-    public function setLog_date(?\DateTimeInterface $log_date): self
-    {
-        $this->log_date = $log_date;
-        return $this;
-    }
-
-    public function getLogDate(): ?\DateTime
-    {
-        return $this->log_date;
-    }
-
-    public function setLogDate(?\DateTime $log_date): static
+    protected function setLogDate(?\DateTimeInterface $log_date): static
     {
         $this->log_date = $log_date;
 
         return $this;
     }
-
 }

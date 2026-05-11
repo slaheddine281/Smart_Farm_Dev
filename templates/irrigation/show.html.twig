@@ -1,0 +1,276 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Système d’irrigation — {{ irrigation_system.zoneName ?? '#' ~ irrigation_system.id }}{% endblock %}
+
+{% block body %}
+<style>
+  .sf-irr-show .breadcrumb {
+    background: rgba(52, 142, 55, 0.08);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+  .sf-irr-show .breadcrumb-item + .breadcrumb-item::before { color: rgba(52, 142, 55, 0.5); }
+  .sf-irr-show-hero {
+    background: linear-gradient(135deg, #348e37 0%, #1e5c22 55%, #0f3d12 100%);
+    border-radius: 1rem;
+    color: #fff;
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 0.75rem 2rem rgba(15, 61, 18, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .sf-irr-show-hero::after {
+    content: "";
+    position: absolute;
+    right: -3rem;
+    bottom: -3rem;
+    width: 11rem;
+    height: 11rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    pointer-events: none;
+  }
+  .sf-irr-show-hero h1 {
+    color: #fff;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .sf-irr-show-hero .zone-id {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-top: 0.35rem;
+  }
+  .sf-irr-show-hero .hero-actions {
+    position: relative;
+    z-index: 1;
+  }
+  .sf-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .sf-stat-box {
+    background: #fff;
+    border-radius: 0.85rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(52, 142, 55, 0.12);
+    box-shadow: 0 0.2rem 0.85rem rgba(0,0,0,0.05);
+  }
+  .sf-stat-box label {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7a6c;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .sf-stat-box .value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a3d1c;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .sf-stat-box .value small { font-weight: 600; font-size: 0.85rem; color: #5a6b5b; }
+  .sf-section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a3d1c;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sf-section-title i { color: #348e37; }
+  .sf-show-table thead th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5c6b5e;
+    font-weight: 700;
+    border-bottom-width: 1px;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+  .sf-show-table tbody td { vertical-align: middle; }
+  .sf-metric-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: #2c3e2d;
+  }
+  .sf-metric-inline i { color: #348e37; opacity: 0.9; font-size: 0.9rem; }
+  .sf-empty-sensors {
+    border: 2px dashed rgba(52, 142, 55, 0.22);
+    border-radius: 0.85rem;
+    background: #fafdfb;
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: #6b7a6c;
+  }
+  .sf-empty-sensors i { font-size: 2.5rem; opacity: 0.35; color: #348e37; margin-bottom: 0.75rem; }
+  .sf-actions-bar {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+</style>
+
+<div class="container py-4 py-lg-5 sf-irr-show">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ path('app_irrigation_index') }}" class="text-decoration-none">Mes irrigations</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ irrigation_system.zoneName ?? 'Système' }}</li>
+        </ol>
+    </nav>
+
+    <div class="sf-irr-show-hero">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h1>{{ irrigation_system.zoneName ?? 'Système d’irrigation' }}</h1>
+                <p class="zone-id mb-0"><i class="fas fa-map-marker-alt me-1"></i>Réf. #{{ irrigation_system.id }}</p>
+            </div>
+            <div class="hero-actions d-flex flex-wrap gap-2">
+                <a href="{{ path('app_irrigation_edit', { id: irrigation_system.id }) }}" class="btn btn-light btn-sm rounded-pill px-3">
+                    <i class="fas fa-edit me-1"></i> Modifier
+                </a>
+                <a href="{{ path('app_irrigation_index') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    <i class="fas fa-list me-1"></i> Liste
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="sf-stat-grid">
+        <div class="sf-stat-box">
+            <label>Statut</label>
+            <p class="value">{{ irrigation_system.status ?? '—' }}</p>
+        </div>
+        <div class="sf-stat-box">
+            <label>Débit</label>
+            <p class="value">{{ irrigation_system.waterFlowRate ?? '—' }} <small>L/min</small></p>
+        </div>
+        <div class="sf-stat-box">
+            <label>Mode automatique</label>
+            <p class="value">{% if irrigation_system.automaticMode %}<i class="fas fa-check-circle text-success me-1"></i>Oui{% else %}<i class="fas fa-times-circle text-secondary me-1"></i>Non{% endif %}</p>
+        </div>
+        <div class="sf-stat-box">
+            <label>Dernière activation</label>
+            <p class="value" style="font-size: 0.95rem;">{{ irrigation_system.lastActivationDate ? irrigation_system.lastActivationDate|date('d/m/Y à H:i') : '—' }}</p>
+        </div>
+        <div class="sf-stat-box">
+            <label>Latitude</label>
+            <p class="value" style="font-size: 0.95rem;">{{ irrigation_system.latitude ?? '—' }}</p>
+        </div>
+        <div class="sf-stat-box">
+            <label>Longitude</label>
+            <p class="value" style="font-size: 0.95rem;">{{ irrigation_system.longitude ?? '—' }}</p>
+        </div>
+    </div>
+
+    {% if ai_prediction is defined and ai_prediction is not null %}
+    <div class="card mb-4 border-0 shadow-sm" style="background: linear-gradient(to right, #f8fcf9, #eef9f2); border-left: 5px solid #348e37 !important;">
+        <div class="card-body p-4">
+            <h5 class="card-title text-success mb-3">
+                <i class="fas fa-robot me-2"></i>Assistant IA Agricole (Prédiction d'Irrigation)
+            </h5>
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center border-end">
+                    <p class="text-muted mb-1 small text-uppercase fw-bold">Météo</p>
+                    <h4 class="mb-0 fw-bold">{{ ai_prediction.current_temp }}°C</h4>
+                    <span class="text-muted small">{{ ai_prediction.weather_forecast|capitalize }}</span>
+                </div>
+                <div class="col-md-3 text-center border-end">
+                    <p class="text-muted mb-1 small text-uppercase fw-bold">Pluie Prévue</p>
+                    <h4 class="mb-0 fw-bold {% if ai_prediction.will_rain %}text-danger{% else %}text-success{% endif %}">
+                        {% if ai_prediction.will_rain %}Oui{% else %}Non{% endif %}
+                    </h4>
+                </div>
+                <div class="col-md-6 ps-4">
+                    <p class="mb-1 text-uppercase small text-muted fw-bold">Recommandation IA</p>
+                    <h5 class="fw-bold text-dark">{{ ai_prediction.decision }}</h5>
+                    <p class="mb-0 text-muted">{{ ai_prediction.reason }}</p>
+                    <div class="mt-2 text-primary small fw-bold">
+                        <i class="fas fa-clock me-1"></i>Durée recommandée : {{ ai_prediction.recommended_duration_minutes }} min
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <h2 class="sf-section-title"><i class="fas fa-leaf"></i> Capteurs sol rattachés</h2>
+
+    {% if irrigation_system.soilSensors is not empty %}
+    <div class="table-responsive bg-white rounded shadow-sm mb-3" style="border: 1px solid rgba(0,0,0,0.05);">
+        <table class="table table-hover mb-0 sf-show-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">#</th>
+                    <th>Emplacement</th>
+                    <th>Humidité</th>
+                    <th>Température</th>
+                    <th>Dernière mesure</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in irrigation_system.soilSensors %}
+                <tr>
+                    <td class="ps-4 text-muted small font-monospace">{{ s.id }}</td>
+                    <td><span class="fw-semibold">{{ s.location ?? '—' }}</span></td>
+                    <td>
+                        <span class="sf-metric-inline"><i class="fas fa-tint"></i> {{ s.humidityLevel ?? '—' }}{% if s.humidityLevel is not null %} %{% endif %}</span>
+                    </td>
+                    <td>
+                        <span class="sf-metric-inline"><i class="fas fa-thermometer-half"></i> {{ s.temperature ?? '—' }}{% if s.temperature is not null %} °C{% endif %}</span>
+                    </td>
+                    <td>{{ s.lastMeasurementDate ? s.lastMeasurementDate|date('d/m/Y H:i') : '—' }}</td>
+                    <td class="text-end text-nowrap pe-4">
+                        <a href="{{ path('app_soil_sensor_show', { id: s.id }) }}" class="btn btn-sm btn-outline-primary rounded-pill">Voir</a>
+                        <a href="{{ path('app_soil_sensor_edit', { id: s.id }) }}" class="btn btn-sm btn-outline-secondary rounded-pill">Modifier</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="sf-empty-sensors mb-3">
+        <div><i class="fas fa-seedling d-block"></i></div>
+        <p class="mb-3">Aucun capteur sol sur cette zone pour l’instant.</p>
+        <a href="{{ path('app_soil_sensor_new', { irrigation: irrigation_system.id }) }}" class="btn btn-success rounded-pill">
+            <i class="fas fa-plus me-2"></i>Ajouter un capteur sol
+        </a>
+    </div>
+    {% endif %}
+
+    {% if irrigation_system.soilSensors is not empty %}
+    <div class="mb-4">
+        <a href="{{ path('app_soil_sensor_new', { irrigation: irrigation_system.id }) }}" class="btn btn-success rounded-pill">
+            <i class="fas fa-plus me-2"></i>Ajouter un capteur sol
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="sf-actions-bar">
+        <a href="{{ path('app_irrigation_edit', { id: irrigation_system.id }) }}" class="btn btn-primary rounded-pill px-4">
+            <i class="fas fa-edit me-2"></i>Modifier l’irrigation
+        </a>
+        {% include 'irrigation/_delete_form.html.twig' %}
+        <a href="{{ path('app_irrigation_index') }}" class="btn btn-link text-secondary">← Retour à Mes irrigations</a>
+    </div>
+</div>
+{% endblock %}

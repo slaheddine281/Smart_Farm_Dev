@@ -1,0 +1,27 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Nouvel Animal{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark mb-0"><i class="mdi mdi-plus-circle text-primary me-2"></i>Ajouter un Animal</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    {{ include('animal/_form.html.twig') }}
+                    
+                    <hr class="my-4">
+                    
+                    <a class="btn btn-outline-secondary rounded-pill" href="{{ path('app_animal_index') }}">
+                        <i class="mdi mdi-arrow-left me-1"></i> Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Nouvelle Saisie de Production{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col-sm-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_animal_production_index') }}">Productions</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouvelle Saisie</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold text-dark mb-0"><i class="mdi mdi-plus-circle text-primary me-2"></i>Saisir une Production</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    {{ include('animal_production/_form.html.twig') }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="mdi mdi-information-outline me-2"></i>Conseils</h5>
+                    <p class="mb-0 opacity-75 small">
+                        Assurez-vous de sélectionner l'animal correct et d'indiquer la quantité exacte produite aujourd'hui. Ces données seront utilisées pour vos statistiques de performance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

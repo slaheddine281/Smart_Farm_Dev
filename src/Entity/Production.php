@@ -30,7 +30,7 @@ class Production
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $categorieProduction = null;
+    private string $categorieProduction;
 
     public function getCategorieProduction(): ?string
     {
@@ -44,7 +44,7 @@ class Production
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $nomProduit = null;
+    private string $nomProduit;
 
     public function getNomProduit(): ?string
     {
@@ -58,7 +58,7 @@ class Production
     }
 
     #[ORM\Column(type: 'date', nullable: false)]
-    private ?\DateTimeInterface $dateProduction = null;
+    private \DateTimeInterface $dateProduction;
 
     public function getDateProduction(): ?\DateTimeInterface
     {
@@ -72,16 +72,16 @@ class Production
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $quantiteProduite = null;
+    private ?string $quantiteProduite = null;
 
     public function getQuantiteProduite(): ?float
     {
-        return $this->quantiteProduite;
+        return $this->quantiteProduite !== null ? (float) $this->quantiteProduite : null;
     }
 
     public function setQuantiteProduite(float $quantiteProduite): self
     {
-        $this->quantiteProduite = $quantiteProduite;
+        $this->quantiteProduite = (string) $quantiteProduite;
         return $this;
     }
 
@@ -100,44 +100,44 @@ class Production
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $quantiteVendable = null;
+    private ?string $quantiteVendable = null;
 
     public function getQuantiteVendable(): ?float
     {
-        return $this->quantiteVendable;
+        return $this->quantiteVendable !== null ? (float) $this->quantiteVendable : null;
     }
 
     public function setQuantiteVendable(float $quantiteVendable): self
     {
-        $this->quantiteVendable = $quantiteVendable;
+        $this->quantiteVendable = (string) $quantiteVendable;
         return $this;
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $quantitePerdue = null;
+    private ?string $quantitePerdue = null;
 
     public function getQuantitePerdue(): ?float
     {
-        return $this->quantitePerdue;
+        return $this->quantitePerdue !== null ? (float) $this->quantitePerdue : null;
     }
 
     public function setQuantitePerdue(?float $quantitePerdue): self
     {
-        $this->quantitePerdue = $quantitePerdue;
+        $this->quantitePerdue = $quantitePerdue !== null ? (string) $quantitePerdue : null;
         return $this;
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $tauxPerte = null;
+    private ?string $tauxPerte = null;
 
     public function getTauxPerte(): ?float
     {
-        return $this->tauxPerte;
+        return $this->tauxPerte !== null ? (float) $this->tauxPerte : null;
     }
 
     public function setTauxPerte(?float $tauxPerte): self
     {
-        $this->tauxPerte = $tauxPerte;
+        $this->tauxPerte = $tauxPerte !== null ? (string) $tauxPerte : null;
         return $this;
     }
 
@@ -156,34 +156,39 @@ class Production
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $coutProduction = null;
+    private ?string $coutProduction = null;
 
     public function getCoutProduction(): ?float
     {
-        return $this->coutProduction;
+        return $this->coutProduction !== null ? (float) $this->coutProduction : null;
     }
 
     public function setCoutProduction(?float $coutProduction): self
     {
-        $this->coutProduction = $coutProduction;
+        $this->coutProduction = $coutProduction !== null ? (string) $coutProduction : null;
         return $this;
     }
 
     #[ORM\Column(type: 'datetime', nullable: false)]
-    private ?\DateTimeInterface $dateCreation = null;
+    private \DateTimeInterface $dateCreation;
 
-    public function getDateCreation(): ?\DateTimeInterface
+    public function __construct()
+    {
+        $this->dateCreation = new \DateTime();
+    }
+
+    public function getDateCreation(): \DateTimeInterface
     {
         return $this->dateCreation;
     }
 
-    public function setDateCreation(\DateTimeInterface $dateCreation): self
+    protected function setDateCreation(\DateTimeInterface $dateCreation): self
     {
         $this->dateCreation = $dateCreation;
         return $this;
     }
 
-    #[ORM\OneToOne(targetEntity: Stock::class, mappedBy: 'production')]
+    #[ORM\OneToOne(targetEntity: Stock::class)]
     private ?Stock $stock = null;
 
     public function getStock(): ?Stock

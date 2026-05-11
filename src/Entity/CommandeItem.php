@@ -29,36 +29,38 @@ class CommandeItem
         return $this;
     }
 
-    #[ORM\Column(type: 'integer', nullable: false)]
-    private ?int $commande_id = null;
+    #[ORM\ManyToOne(targetEntity: Commande::class)]
+    #[ORM\JoinColumn(name: 'commande_id', referencedColumnName: 'id', nullable: false)]
+    private Commande $commande;
 
-    public function getCommande_id(): ?int
+    public function getCommande(): ?Commande
     {
-        return $this->commande_id;
+        return $this->commande;
     }
 
-    public function setCommande_id(int $commande_id): self
+    public function setCommande(Commande $commande): self
     {
-        $this->commande_id = $commande_id;
+        $this->commande = $commande;
         return $this;
     }
 
-    #[ORM\Column(type: 'integer', nullable: false)]
-    private ?int $production_id = null;
+    #[ORM\ManyToOne(targetEntity: AnimalProduction::class)]
+    #[ORM\JoinColumn(name: 'production_id', referencedColumnName: 'id', nullable: false)]
+    private AnimalProduction $production;
 
-    public function getProduction_id(): ?int
+    public function getProduction(): ?AnimalProduction
     {
-        return $this->production_id;
+        return $this->production;
     }
 
-    public function setProduction_id(int $production_id): self
+    public function setProduction(AnimalProduction $production): self
     {
-        $this->production_id = $production_id;
+        $this->production = $production;
         return $this;
     }
 
     #[ORM\Column(type: 'string', nullable: false)]
-    private ?string $production_type = null;
+    private string $production_type;
 
     public function getProduction_type(): ?string
     {
@@ -72,70 +74,48 @@ class CommandeItem
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $quantite_achat = null;
+    private ?string $quantite_achat = null;
 
     public function getQuantite_achat(): ?float
     {
-        return $this->quantite_achat;
+        return $this->quantite_achat !== null ? (float) $this->quantite_achat : null;
     }
 
     public function setQuantite_achat(float $quantite_achat): self
     {
-        $this->quantite_achat = $quantite_achat;
+        $this->quantite_achat = (string) $quantite_achat;
         return $this;
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $prix_unitaire = null;
+    private ?string $prix_unitaire = null;
 
     public function getPrix_unitaire(): ?float
     {
-        return $this->prix_unitaire;
+        return $this->prix_unitaire !== null ? (float) $this->prix_unitaire : null;
     }
 
     public function setPrix_unitaire(float $prix_unitaire): self
     {
-        $this->prix_unitaire = $prix_unitaire;
+        $this->prix_unitaire = (string) $prix_unitaire;
         return $this;
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: false)]
-    private ?float $sous_total = null;
+    private ?string $sous_total = null;
 
     public function getSous_total(): ?float
     {
-        return $this->sous_total;
+        return $this->sous_total !== null ? (float) $this->sous_total : null;
     }
 
     public function setSous_total(float $sous_total): self
     {
-        $this->sous_total = $sous_total;
+        $this->sous_total = (string) $sous_total;
         return $this;
     }
 
-    public function getCommandeId(): ?int
-    {
-        return $this->commande_id;
-    }
 
-    public function setCommandeId(int $commande_id): static
-    {
-        $this->commande_id = $commande_id;
-
-        return $this;
-    }
-
-    public function getProductionId(): ?int
-    {
-        return $this->production_id;
-    }
-
-    public function setProductionId(int $production_id): static
-    {
-        $this->production_id = $production_id;
-
-        return $this;
-    }
 
     public function getProductionType(): ?string
     {
@@ -149,40 +129,43 @@ class CommandeItem
         return $this;
     }
 
-    public function getQuantiteAchat(): ?string
+    public function getQuantiteAchat(): ?float
     {
-        return $this->quantite_achat;
+        return $this->quantite_achat !== null ? (float) $this->quantite_achat : null;
     }
 
-    public function setQuantiteAchat(string $quantite_achat): static
+    public function setQuantiteAchat(float $quantite_achat): static
     {
-        $this->quantite_achat = $quantite_achat;
+        $this->quantite_achat = (string) $quantite_achat;
 
         return $this;
     }
 
-    public function getPrixUnitaire(): ?string
+
+    public function getPrixUnitaire(): ?float
     {
-        return $this->prix_unitaire;
+        return $this->prix_unitaire !== null ? (float) $this->prix_unitaire : null;
     }
 
-    public function setPrixUnitaire(string $prix_unitaire): static
+    public function setPrixUnitaire(float $prix_unitaire): static
     {
-        $this->prix_unitaire = $prix_unitaire;
+        $this->prix_unitaire = (string) $prix_unitaire;
 
         return $this;
     }
 
-    public function getSousTotal(): ?string
+
+    public function getSousTotal(): ?float
     {
-        return $this->sous_total;
+        return $this->sous_total !== null ? (float) $this->sous_total : null;
     }
 
-    public function setSousTotal(string $sous_total): static
+    public function setSousTotal(float $sous_total): static
     {
-        $this->sous_total = $sous_total;
+        $this->sous_total = (string) $sous_total;
 
         return $this;
     }
+
 
 }

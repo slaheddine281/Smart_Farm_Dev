@@ -30,7 +30,7 @@ class StockMovement
     }
 
     #[ORM\ManyToOne(targetEntity: Stock::class, inversedBy: 'stockMovements')]
-    #[ORM\JoinColumn(name: 'stock_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'stock_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: false)]
     private ?Stock $stock = null;
 
     public function getStock(): ?Stock
@@ -59,16 +59,16 @@ class StockMovement
     }
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?float $quantity = null;
+    private ?string $quantity = null;
 
     public function getQuantity(): ?float
     {
-        return $this->quantity;
+        return $this->quantity !== null ? (float) $this->quantity : null;
     }
 
     public function setQuantity(?float $quantity): self
     {
-        $this->quantity = $quantity;
+        $this->quantity = $quantity !== null ? (string) $quantity : null;
         return $this;
     }
 
@@ -98,12 +98,12 @@ class StockMovement
         return $this;
     }
 
-    public function getMovementDate(): ?\DateTime
+    public function getMovementDate(): ?\DateTimeInterface
     {
         return $this->movement_date;
     }
 
-    public function setMovementDate(?\DateTime $movement_date): static
+    public function setMovementDate(?\DateTimeInterface $movement_date): static
     {
         $this->movement_date = $movement_date;
 

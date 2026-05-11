@@ -1,0 +1,54 @@
+{% for production in animal_productions %}
+    <tr style="transition: all 0.2s ease;">
+        <td class="ps-3 fw-bold text-secondary">#{{ production.id }}</td>
+        <td>{{ production.productionDate ? production.productionDate|date('d/m/Y') : '-' }}</td>
+        <td>
+            {% if production.animal %}
+                <div class="d-flex align-items-center">
+                    <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
+                        <i class="mdi mdi-paw text-primary small"></i>
+                    </div>
+                    <div>
+                        <span class="fw-medium">{{ production.animal.type }}</span>
+                        <small class="text-muted d-block">{{ production.animal.breed }} (#{{ production.animal.id }})</small>
+                    </div>
+                </div>
+            {% else %}
+                <span class="text-muted">Inconnu</span>
+            {% endif %}
+        </td>
+        <td>
+            <span class="badge bg-light text-primary border border-primary-subtle px-3 py-2 fw-medium">
+                {{ production.productionType }}
+            </span>
+            {% if production.quality %}
+                <small class="badge bg-info-subtle text-info ms-1 border border-info-subtle">{{ production.quality }}</small>
+            {% endif %}
+        </td>
+        <td>
+            <div class="fw-bold text-dark">{{ production.quantity }} {{ production.unit }}</div>
+            {% if production.collectedBy %}
+                <small class="text-muted"><i class="mdi mdi-account-outline small"></i> {{ production.collectedBy.firstName }}</small>
+            {% endif %}
+        </td>
+        <td class="text-end pe-3">
+            <a href="{{ path('app_animal_production_pay', {'id': production.id}) }}" class="btn btn-sm btn-outline-success rounded-circle me-1" title="Payer avec Stripe" style="width: 35px; height: 35px; padding: 6px;">
+                <i class="mdi mdi-currency-usd"></i>
+            </a>
+            <a href="{{ path('app_animal_production_show', {'id': production.id}) }}" class="btn btn-sm btn-outline-info rounded-circle me-1" title="Voir" style="width: 35px; height: 35px; padding: 6px;">
+                <i class="mdi mdi-eye"></i>
+            </a>
+            <a href="{{ path('app_animal_production_edit', {'id': production.id}) }}" class="btn btn-sm btn-outline-primary rounded-circle" title="Modifier" style="width: 35px; height: 35px; padding: 6px;">
+                <i class="mdi mdi-pencil"></i>
+            </a>
+        </td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="6" class="text-center py-5 text-muted">
+            <div class="mb-3"><i class="mdi mdi-chart-line fa-3x opacity-25"></i></div>
+            <h5>Aucun résultat trouvé</h5>
+            <p class="mb-0">Ajustez vos filtres de recherche.</p>
+        </td>
+    </tr>
+{% endfor %}

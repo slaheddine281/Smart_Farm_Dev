@@ -1,0 +1,222 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Passeport Animal - #{{ animal.id }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_animal_index') }}">Animaux</a></li>
+                <li class="breadcrumb-item active">Passeport #{{ animal.id }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary rounded-pill px-4" href="{{ path('app_animal_edit', {'id': animal.id}) }}">
+                <i class="mdi mdi-pencil me-1"></i> Modifier
+            </a>
+            {{ include('animal/_delete_form.html.twig') }}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Colonne Gauche : Identité & IA -->
+        <div class="col-lg-4">
+            <!-- Card Identité -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-primary py-4 text-center border-0">
+                    <div class="bg-white rounded-circle d-inline-flex p-3 shadow-sm mb-3">
+                        {% if animal.type|lower == 'vache' or animal.type|lower == 'bovin' %}
+                            <i class="mdi mdi-cow text-primary fa-3x"></i>
+                        {% elseif animal.type|lower == 'mouton' or animal.type|lower == 'ovin' %}
+                            <i class="mdi mdi-sheep text-secondary fa-3x"></i>
+                        {% elseif animal.type|lower == 'poule' or animal.type|lower == 'volaille' %}
+                            <i class="mdi mdi-bird text-warning fa-3x"></i>
+                        {% else %}
+                            <i class="mdi mdi-paw text-success fa-3x"></i>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-white fw-bold mb-0">{{ animal.type|capitalize }}</h3>
+                    <span class="badge bg-white text-primary rounded-pill px-3">{{ animal.breed }}</span>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded-3">
+                                <small class="text-muted d-block">Sexe</small>
+                                <span class="fw-bold">{{ animal.gender|default('N/A') }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded-3">
+                                <small class="text-muted d-block">Statut</small>
+                                <span class="badge bg-success-soft text-success">{{ animal.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-uppercase text-muted fw-bold mb-3 small">Passeport Numérique</h6>
+                    <img src="{{ qr_code }}" alt="QR Code" class="img-fluid rounded border p-2 mb-3" style="max-width: 140px;">
+                    <div class="bg-dark text-white p-2 rounded-pill small">
+                        <i class="mdi mdi-tag-outline me-1"></i> RFID: {{ animal.rfidTag|default('Aucun tag') }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistant IA -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); border-left: 5px solid #0d6efd !important;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-primary mb-3"><i class="mdi mdi-brain me-2"></i>Analytique IA</h5>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted">Risque Santé</span>
+                        <span class="fw-bold {% if 'Faible' in ai_prediction.health_risk_assessment %}text-success{% else %}text-warning{% endif %}">
+                            {{ ai_prediction.health_risk_assessment }}
+                        </span>
+                    </div>
+                    <p class="small text-muted mb-0"><i class="mdi mdi-information-outline me-1"></i>{{ ai_prediction.diet_recommendation }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne Droite : Généalogie & Poids -->
+        <div class="col-lg-8">
+            <!-- Section Généalogie -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="mdi mdi-family-tree text-danger me-2"></i>Généalogie & Origines</h5>
+                    <div class="row g-4 text-center">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded-4 bg-light">
+                                <i class="mdi mdi-gender-male text-primary fa-2x mb-2"></i>
+                                <h6 class="text-muted small text-uppercase">Père</h6>
+                                {% if animal.father %}
+                                    <a href="{{ path('app_animal_show', {id: animal.father.id}) }}" class="fw-bold text-dark text-decoration-none">
+                                        {{ animal.father.type }} #{{ animal.father.id }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Inconnu</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded-4 bg-light">
+                                <i class="mdi mdi-gender-female text-danger fa-2x mb-2"></i>
+                                <h6 class="text-muted small text-uppercase">Mère</h6>
+                                {% if animal.mother %}
+                                    <a href="{{ path('app_animal_show', {id: animal.mother.id}) }}" class="fw-bold text-dark text-decoration-none">
+                                        {{ animal.mother.type }} #{{ animal.mother.id }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Inconnue</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphique de Poids -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0"><i class="mdi mdi-scale text-success me-2"></i>Évolution du Poids (kg)</h5>
+                        <button class="btn btn-sm btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#weightModal">
+                            <i class="mdi mdi-plus"></i> Peser
+                        </button>
+                    </div>
+                    <div style="height: 300px;">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fiche détaillée -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Détails Techniques</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><span class="text-muted">Date Naissance:</span> <span class="fw-bold">{{ animal.birthDate ? animal.birthDate|date('d/m/Y') : 'Inconnue' }}</span></p>
+                            <p class="mb-2"><span class="text-muted">Âge:</span> <span class="fw-bold">{{ ai_prediction.calculated_age_years }} ans</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><span class="text-muted">Dernier État:</span> <span class="badge bg-info">{{ animal.healthStatus }}</span></p>
+                            <p class="mb-2"><span class="text-muted">Productions liées:</span> <span class="fw-bold text-primary">{{ animal.animalProductions|length }} enregistrements</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Pesée -->
+<div class="modal fade" id="weightModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form action="{{ path('app_animal_record_weight', {id: animal.id}) }}" method="POST">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Nouvelle Pesée</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Poids actuel (Kg)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="mdi mdi-scale"></i></span>
+                            <input type="number" step="0.1" name="weight" class="form-control bg-light border-0" placeholder="Ex: 450.5" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-soft { background-color: rgba(25, 135, 84, 0.1); color: #198754; }
+    .breadcrumb-item + .breadcrumb-item::before { content: "›"; font-size: 1.5rem; line-height: 1; vertical-align: middle; }
+</style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            const data = {
+                labels: {{ animal.weightHistories|map(h => h.dateRecorded|date('d/m/y'))|json_encode|raw }},
+                datasets: [{
+                    label: 'Poids (Kg)',
+                    data: {{ animal.weightHistories|map(h => h.weight)|json_encode|raw }},
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#198754'
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: false, grid: { borderDash: [2, 2] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

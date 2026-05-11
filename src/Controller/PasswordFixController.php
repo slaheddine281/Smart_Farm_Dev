@@ -65,11 +65,13 @@ class PasswordFixController extends AbstractController
         // Test verification
         $isValid = $passwordHasher->isPasswordValid($testUser, $plainPassword);
         
-        return new Response(json_encode([
+        $json = json_encode([
             'plainPassword' => $plainPassword,
             'hashedPassword' => $hashedPassword,
             'isValid' => $isValid,
             'algorithm' => 'auto'
-        ]), 200, ['Content-Type' => 'application/json']);
+        ]);
+
+        return new Response($json ? $json : '{}', 200, ['Content-Type' => 'application/json']);
     }
 }

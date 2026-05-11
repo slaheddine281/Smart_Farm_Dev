@@ -1,0 +1,102 @@
+{% extends 'baseback.html.twig' %}
+
+{% block title %}Production Animale{% endblock %}
+
+{% block body %}
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold text-dark mb-0"><i class="mdi mdi-factory text-primary me-2"></i>Productions Animales</h2>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <div class="d-flex gap-2 justify-content-md-end">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="mdi mdi-magnify text-muted"></i></span>
+                    <input type="text" id="prodSearch" class="form-control border-start-0" placeholder="Rechercher...">
+                </div>
+                <a class="btn btn-primary rounded-pill px-4 shadow-sm" href="{{ path('app_animal_production_new') }}">
+                    <i class="mdi mdi-plus me-1"></i> Nouvelle Saisie
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th class="ps-3 border-bottom-0 rounded-start sortable" data-sort="id">ID <i class="mdi mdi-unfold-more-horizontal ms-1"></i></th>
+                            <th class="border-bottom-0 sortable" data-sort="date">Date <i class="mdi mdi-unfold-more-horizontal ms-1"></i></th>
+                            <th class="border-bottom-0 sortable" data-sort="animal">Animal <i class="mdi mdi-unfold-more-horizontal ms-1"></i></th>
+                            <th class="border-bottom-0 sortable" data-sort="type">Type <i class="mdi mdi-unfold-more-horizontal ms-1"></i></th>
+                            <th class="border-bottom-0 sortable" data-sort="quantity">Quantité <i class="mdi mdi-unfold-more-horizontal ms-1"></i></th>
+                            <th class="text-end pe-3 border-bottom-0 rounded-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prodTableBody">
+                        {% include 'animal_production/_list.html.twig' %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('prodSearch');
+            const tableBody = document.getElementById('prodTableBody');
+            const sortHeaders = document.querySelectorAll('.sortable');
+            
+            let currentSearch = '';
+            let currentSort = 'date';
+            let currentOrder = 'DESC';
+
+            function updateTable() {
+                const url = `{{ path('app_animal_production_ajax_search') }}?q=${currentSearch}&sortBy=${currentSort}&order=${currentOrder}`;
+                
+                tableBody.style.opacity = '0.5';
+                fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        tableBody.innerHTML = html;
+                        tableBody.style.opacity = '1';
+                    });
+            }
+
+            // Recherche
+            searchInput.addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                updateTable();
+            });
+
+            // Tri
+            sortHeaders.forEach(header => {
+                header.style.cursor = 'pointer';
+                header.addEventListener('click', () => {
+                    const sort = header.dataset.sort;
+                    if (currentSort === sort) {
+                        currentOrder = currentOrder === 'ASC' ? 'DESC' : 'ASC';
+                    } else {
+                        currentSort = sort;
+                        currentOrder = 'ASC';
+                    }
+                    
+                    // Reset icons
+                    sortHeaders.forEach(h => {
+                        h.querySelector('i').className = 'mdi mdi-unfold-more-horizontal ms-1';
+                    });
+                    
+                    // Update current icon
+                    const icon = header.querySelector('i');
+                    icon.className = currentOrder === 'ASC' ? 'mdi mdi-sort-ascending ms-1 text-primary' : 'mdi mdi-sort-descending ms-1 text-primary';
+                    
+                    updateTable();
+                });
+            });
+        });
+    </script>
+{% endblock %}

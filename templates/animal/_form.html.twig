@@ -1,0 +1,24 @@
+{{ form_start(form, {'attr': {'class': 'forms-sample'}}) }}
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form_row(form.type) }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form_row(form.breed) }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form_row(form.birth_date) }}
+        </div>
+        <div class="col-md-6 mb-3">
+            {{ form_row(form.health_status) }}
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary me-2 shadow-sm">
+            <i class="mdi mdi-content-save me-1"></i> {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+{{ form_end(form) }}

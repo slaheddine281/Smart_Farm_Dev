@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_soil_sensor_delete', { id: soil_sensor.id }) }}" onsubmit="return confirm('Supprimer ce capteur ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ soil_sensor.id) }}">
+    <button type="submit" class="btn btn-outline-danger rounded-pill btn-sm"><i class="fas fa-trash-alt me-1"></i>Supprimer</button>
+</form>
